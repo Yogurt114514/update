@@ -5717,8 +5717,21 @@ def db_effectDes():
     # 重建前先读旧的 signbuff，避免把手工微调冲掉
     _prev_signbuff = {}
     try:
-        if os.path.exists(DB_PATH):
-            _old_conn = sqlite3.connect(DB_PATH)
+        # 配置版本号升版后 DB_PATH 会变成新文件名；此时退回同目录里最新的 effectDes_*.db 当基线，
+        # 否则手工微调的 signbuff 会在升版那一刻全部丢失。
+        _baseline_path = DB_PATH
+        if not os.path.exists(_baseline_path):
+            _db_dir = os.path.dirname(DB_PATH) or "."
+            _cands = sorted(
+                _n for _n in os.listdir(_db_dir)
+                if _n.startswith("effectDes_") and _n.endswith(".db")
+                and os.path.join(_db_dir, _n) != DB_PATH
+            )
+            if _cands:
+                _baseline_path = os.path.join(_db_dir, _cands[-1])
+                print(f"[i] effectDes 基线改用 {_cands[-1]}（{os.path.basename(DB_PATH)} 尚不存在）")
+        if os.path.exists(_baseline_path):
+            _old_conn = sqlite3.connect(_baseline_path)
             _old_cols = [r[1] for r in _old_conn.execute("PRAGMA table_info(effectDes)").fetchall()]
             if "signbuff" in _old_cols:
                 for _old_id, _old_kd, _old_val in _old_conn.execute(
