@@ -7022,6 +7022,107 @@ def db_pet_skin_poly():
 db_pet_skin_poly()
 
 
+def db_signIcon_fight():
+    with open(data_path / "signIcon_fight.json", 'r', encoding='utf-8') as f:
+        data = json.load(f)
+    root = data.get("root") or []
+    if isinstance(root, dict):
+        root = root.get("item") or []
+    if not isinstance(root, list):
+        root = []
+
+
+    def create_scheme_database(db_path):
+        # 确保数据库所在目录存在
+        db_dir = os.path.dirname(db_path)
+        if db_dir and not os.path.exists(db_dir):
+            os.makedirs(db_dir)
+
+        try:
+            # 连接数据库（文件不存在则自动创建）
+            conn = sqlite3.connect(db_path)
+            cursor = conn.cursor()
+
+            create_table_sql = """
+            CREATE TABLE IF NOT EXISTS signIcon_fight (
+                dbid INTEGER PRIMARY KEY AUTOINCREMENT,
+                Des TEXT NOT NULL,             -- 通用描述
+                NumDes TEXT NOT NULL,          -- 数字行前缀（如「当前层数」）
+                className TEXT NOT NULL,       -- 老的视图类名，* 表示通用
+                dec TEXT NOT NULL,             -- 正式名（弹窗标题）
+                frame TEXT NOT NULL,           -- 层数->头像框图号，JSON 数组字符串，如 ["1_1","2_2"]
+                id INTEGER NOT NULL,           -- 印记 id（图标 signBuff/{id}.png）
+                isShowNum INTEGER NOT NULL,    -- 0 不显示数字 1 显示层数 2 特殊
+                showmonster TEXT NOT NULL,     -- 层数->专属精灵，JSON 数组，元素形如 "1_4032_0_1"
+                showtime INTEGER NOT NULL,     -- 已废弃
+                sort INTEGER NOT NULL,         -- 1 自己 2 队友 3 套装 4 通用 5 敌方 100 折叠icon
+                spDes TEXT NOT NULL,           -- 层数->分层描述，JSON 数组，元素形如 "1_文本"
+                spicon TEXT NOT NULL,          -- 层数->图标图号，JSON 数组，元素形如 "1_1"
+                sptips TEXT NOT NULL,          -- 层数->分层标题，JSON 数组，元素形如 "7_龙胆世无双"
+                tips TEXT NOT NULL             -- Flash 遗留提示文案
+            );
+            """
+            cursor.execute(create_table_sql)
+            conn.commit()
+
+            print(f"✅ 数据库创建成功：{db_path}")
+
+        except sqlite3.Error as e:
+            print(f"❌ 数据库创建失败：{e}")
+        finally:
+            # 确保连接关闭
+            if conn:
+                conn.close()
+
+    def _as_json(value):
+        # 列表/字典统一存成 JSON 字符串；缺字段写 []
+        if value is None:
+            return "[]"
+        if isinstance(value, (list, dict)):
+            return json.dumps(value, ensure_ascii=False)
+        return str(value)
+
+    DB_PATH = str(data_path / f"signIcon_fight_{version1}.db")  # CI 输出路径
+
+    try:
+        os.remove(DB_PATH)
+    except:
+        pass
+
+    create_scheme_database(DB_PATH)
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row  # 设置为字典格式
+    cursor = conn.cursor()
+
+    for i in root:
+        try:
+            cursor.execute("""
+                INSERT INTO signIcon_fight (Des, NumDes, className, dec, frame, id, isShowNum, showmonster, showtime, sort, spDes, spicon, sptips, tips)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,(
+                    i.get("Des", '') or '',
+                    i.get("NumDes", '') or '',
+                    i.get("className", '') or '',
+                    i.get("dec", '') or '',
+                    _as_json(i.get("frame")),
+                    i.get("id", 0),
+                    i.get("isShowNum", 0),
+                    _as_json(i.get("showmonster")),
+                    i.get("showtime", 0),
+                    i.get("sort", 0),
+                    _as_json(i.get("spDes")),
+                    _as_json(i.get("spicon")),
+                    _as_json(i.get("sptips")),
+                    i.get("tips", '') or '',
+                )
+            )
+        except Exception as e:
+            print(f"❌ 插入数据失败：{e}，数据内容：{i}")
+    conn.commit()
+db_signIcon_fight()
+
+
 def _xhcm_parse_date(value):
     """把 '10/16' 或 '2026/11/27' 拆成 (year|None, month, day)；解析失败返回全 None。"""
     s = str(value or "").strip().replace("-", "/")
