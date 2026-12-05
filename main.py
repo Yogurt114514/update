@@ -3,6 +3,7 @@ import base64
 import hashlib
 import httpx
 import io
+import functools
 import json
 import os
 import random
@@ -581,7 +582,7 @@ def fetch_all_target_unity_jsons() -> None:
     cat_path = data_path / "itemsOptimizeCat.json"
     if cat_path.exists():
         with open(cat_path, "r", encoding="utf-8") as f:
-            cats = json.load(f).get("root") or []
+            cats = flex_load(f).get("root") or []
         for cat in cats:
             cid = cat.get("ID")
             if cid is None:
@@ -908,10 +909,98 @@ def export_all_png_filter(path: str):
             print(f"导出: {out_path}")
     shutil.rmtree(IMG_BUNDLE_DIR)
 
+# ---------------------------------------------------------------- 键名统一
+# 两条生成路径（官方 JSON / bytes 兜底）产出的键名不统一（Pascal vs snake），
+# 这里统一成 snake_case：写入时归一，读取时用 FlexDict 做大小写不敏感的兜底。
+
+@functools.lru_cache(maxsize=None)
+def snake_key(name: str) -> str:
+    s = re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", str(name))
+    s = re.sub(r"(?<=[A-Z])([A-Z][a-z])", r"_\1", s)
+    s = re.sub(r"[-\s]+", "_", s)
+    return s.lower().lstrip("_")
+
+
+_PASCAL_EXCEPTIONS = {"id": "ID", "pet_id": "PetID", "item_id": "ItemID", "move_id": "MoveID"}
+
+
+def to_pascal_keys(obj):
+    """snake → Pascal（旧 App 读的是 Pascal 键，如 ID / LearningLv / Move）。"""
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k in _PASCAL_EXCEPTIONS:
+                nk = _PASCAL_EXCEPTIONS[k]
+            else:
+                nk = "".join(part[:1].upper() + part[1:] for part in str(k).split("_") if part)
+            out[nk] = to_pascal_keys(v)
+        return out
+    if isinstance(obj, list):
+        return [to_pascal_keys(v) for v in obj]
+    return obj
+
+
+def json_text(value, *, style: str = "snake") -> str:
+    """写入库的 JSON 列统一出口：snake_case 键 + 确定性键序 + 不转义中文。
+
+    - dict/list → 合法 JSON（sort_keys 保证「同样数据 ⇒ 同样文本」）
+    - None → ""（与旧的 str(... or []) 等价）
+    - 其它标量 → str(value)，纯文本列行为不变
+    """
+    if isinstance(value, (dict, list)):
+        if style == "pascal":
+            payload = to_pascal_keys(value)
+        elif style == "asis":
+            payload = value
+        else:
+            payload = to_snake_keys(value)
+        return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    if value is None:
+        return ""
+    return str(value)
+
+
+def to_snake_keys(obj):
+    if isinstance(obj, dict):
+        return {snake_key(k): to_snake_keys(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [to_snake_keys(x) for x in obj]
+    return obj
+
+
+class FlexDict(dict):
+    """键名统一为 snake_case，同时允许用原来的 Pascal/camel 键读取。"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__()
+        src = dict(*args, **kwargs) if (args or kwargs) else {}
+        for k, v in src.items():
+            dict.__setitem__(self, snake_key(k), v)
+
+    def __getitem__(self, key):
+        try:
+            return dict.__getitem__(self, key)
+        except KeyError:
+            return dict.__getitem__(self, snake_key(key))
+
+    def __contains__(self, key):
+        return dict.__contains__(self, key) or dict.__contains__(self, snake_key(key))
+
+    def get(self, key, default=None):
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+
+def flex_load(fp):
+    return json.load(fp, object_hook=FlexDict)
+
+
 def write_json(output_json_path: str, result: dict) -> None:
     os.makedirs(os.path.dirname(output_json_path), exist_ok=True)
     with open(output_json_path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False)
+        json.dump(to_snake_keys(result), f, ensure_ascii=False)
     print(f"导出: {output_json_path}")
 
 def parse_and_dump_pet_advance(input_bytes_path, output_json_path):
@@ -4266,7 +4355,7 @@ export_all_png_filter(Path(os.path.join(LOCAL_BASE, "标签")))
 
 # """神谕/觉醒"""
 with open((data_path / "awakendetail.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 root = data["root"]
 Task = root["Task"]
 
@@ -4276,14 +4365,14 @@ xml_path = str(FLASH_DIR / "config.xml.PetBookXMLInfo.xml")
 json_path = (data_path / "petbook.json")
 xml_to_json7(xml_path, json_path)
 with open((data_path / "monsters.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 Monsters = data["Monsters"]
 Monster = Monsters["Monster"]
 
 
 """刻印"""
 with open((data_path / "mintmark.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 MintMarks = data["MintMarks"]
 MintMark = MintMarks["MintMark"]
 MintmarkClass = MintMarks["MintMarkClass"]
@@ -4364,7 +4453,7 @@ for i in MintMark:
 
 """魂印"""
 with open((data_path / "effectIcon.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 root = data["root"]
 effect = root["effect"]
 for i in effect:    # 导出魂印图标
@@ -4375,12 +4464,12 @@ for i in effect:    # 导出魂印图标
     )
 """魂印buff"""
 with open((data_path / "effectbuff.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 root = data["root"]
 Buff = root["Buff"]
 """魂印标注"""
 with open((data_path / "effectDes.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 root = data["root"]
 editem = root["item"]
 
@@ -4417,7 +4506,7 @@ for i in buff:
 
 """技能效果"""
 with open((data_path / "moves_unity.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 MovesTbl = data["root"]
 Moves = MovesTbl["moves"]
 Moveu = Moves["move"]
@@ -4425,7 +4514,7 @@ xml_path = str(FLASH_DIR / "config.xml.SkillXMLInfo.xml")
 json_path = (data_path / "moves.json")
 xml_to_json8(xml_path, json_path)
 with open((data_path / "moves.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 MovesTbl = data["MovesTbl"]
 Moves = MovesTbl["Moves"]
 Move = Moves["Move"]
@@ -4433,7 +4522,7 @@ Move = Moves["Move"]
 
 """技能代码"""
 with open((data_path / "effectInfo.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 root = data["root"]
 ParamType = root["param_type"]
 Effect = root["effect"]
@@ -4454,7 +4543,7 @@ xml_to_json9(xml_path, json_path)
 
 """属性"""
 with open((data_path / "skillTypes.json"), 'r', encoding='utf-8') as f:
-    data = json.load(f)
+    data = flex_load(f)
 stitem = data["root"]
 
 
@@ -4517,10 +4606,10 @@ def generate_skill_effects():
         return
 
     with open(moves_file, 'r', encoding='utf-8') as f:
-        moves_data = json.load(f)
+        moves_data = flex_load(f)
 
     with open(moves_file2, 'r', encoding='utf-8') as f:
-        moves_data2 = json.load(f)
+        moves_data2 = flex_load(f)
 
     moves = moves_data["MovesTbl"]["Moves"]["Move"]
     movesu = moves_data2["root"]["moves"]["move"]
@@ -4611,6 +4700,12 @@ def generate_skill_effects():
     for i in temp:
         movesu.append(i)
 
+    moves_by_id = {}
+    for _m in moves:
+        _mid = _m.get("id")
+        if _mid is not None:
+            moves_by_id[_mid] = _m
+
     print(f"开始处理 {len(movesu)} 个技能...")
 
     # 为每个技能生成效果文本
@@ -4639,13 +4734,9 @@ def generate_skill_effects():
                 skill.type = move.get("type", 0)
                 skill.power = move.get("power", 0)
                 skill.cri = move.get("crit_rate", 1)
-                for m in moves:
-                    if m["ID"] == move_id:
-                        if "CritRate" in m:
-                            skill.cri = m["CritRate"]
-                        else:
-                            skill.cri = 1
-                        break
+                _m = moves_by_id.get(move_id)
+                if _m is not None:
+                    skill.cri = _m["CritRate"] if "CritRate" in _m else 1
                 move["crit_rate"] = skill.cri
 
             # 只在MustHit存在时设置必中
@@ -4668,8 +4759,9 @@ def generate_skill_effects():
                 skill.n = move["atk_num"]
 
             # 隐藏效果
-            for m in moves:
-                if m["ID"] == move_id:
+            _m = moves_by_id.get(move_id)
+            if _m is not None:
+                for m in (_m,):
                     if "CritAtkFirst" in m:
                         move["hide"] = 'CritAtkFirst'
                     if "CritAtkSecond" in m:
@@ -4967,7 +5059,7 @@ input_json_path = str(data_path / "petEffectIcon.json")
 output_json_path = str(data_path / "rich_text_tree.json")
 
 with open(input_json_path, "r", encoding="utf-8") as f:
-    data = json.load(f)
+    data = flex_load(f)
 
 new_data = []
 for item in data["data"]:
@@ -5105,7 +5197,7 @@ import simplejson as json
 
 def db_achievements():
     with open(data_path / "achievements.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     achievements = data["root"]
 
 
@@ -5223,10 +5315,10 @@ db_achievements()
 
 def db_archive():
     with open(data_path / "archivesBook.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]
     with open(data_path / "archivesStory.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root2 = data["root"]
 
 
@@ -5298,8 +5390,8 @@ def db_archive():
             chapterid = i.get("chapterid", 0)
             chaptername = i.get("chaptername", "")
             id = i.get("id", 0)
-            txt = str(i.get("txt", []))
-            txtdivide = str(i.get("txtdivide", []))
+            txt = json_text(i.get("txt", []))
+            txtdivide = json_text(i.get("txtdivide", []))
             cursor.execute("""
                 INSERT INTO book (bookid, chapterid, chaptername, id, txt, txtdivide)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -5315,7 +5407,7 @@ def db_archive():
             isrec = i.get("isrec", 0)
             monid = i.get("monid", 0)
             monname = i.get("monname", "")
-            samemonid = str(i.get("samemonid") or [])
+            samemonid = json_text(i.get("samemonid") or [])
             storyid = i.get("storyid", 0)
             txt = i.get("txt", "")
             cursor.execute("""
@@ -5331,7 +5423,7 @@ db_archive()
 
 def db_buff():
     with open(data_path / "buff.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["data"]
 
 
@@ -5407,16 +5499,16 @@ db_buff()
 
 def db_cloth():
     with open(data_path / "suit.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]
     with open(data_path / "equip.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root2 = data["root"]
     with open(data_path / "itemsOptimizeCatItems1.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root3 = data["root"]
     with open(data_path / "itemsOptimizeCatItems13.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root4 = data["root"]
 
 
@@ -5476,7 +5568,7 @@ def db_cloth():
             name = i.get("name", '')
             id = i.get("id", 0)
             suitdes = i.get("suitdes", '')
-            cloths = str(i.get("cloths", ''))
+            cloths = json_text(i.get("cloths", ''))
             item_id = 0
             desc = ''
             rank_desc = ''
@@ -5528,7 +5620,7 @@ def db_cloth():
 db_cloth()
 def db_effectag():
     with open(data_path / "effectag.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["data"]
 
 
@@ -5590,7 +5682,7 @@ def db_effectag():
 db_effectag()
 def db_effectbuff():
     with open(data_path / "effectbuff.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]["Buff"]
 
 
@@ -5656,14 +5748,14 @@ def db_effectbuff():
 db_effectbuff()
 def db_effectDes():
     with open(data_path / "effectDes.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root_block = data.get("root") or {}
     if isinstance(root_block, dict):
         root1 = root_block.get("item") or []
     else:
         root1 = []
     with open(data_path / "battle_effects.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     # 官方：root[0].SubEffect；旧 bytes 兜底曾用 sub_effect
     root2 = []
     battle_root = data.get("root") or []
@@ -5845,7 +5937,7 @@ def db_effectDes():
     # 默认只填空值，避免覆盖手工微调；SIGNBUFF_REFRESH=1 时全部按配置重刷。
     try:
         with open(data_path / "signIcon_fight.json", 'r', encoding='utf-8') as f:
-            sign_data = json.load(f)
+            sign_data = flex_load(f)
         sign_root = sign_data.get("root") or []
         if isinstance(sign_root, dict):
             sign_root = sign_root.get("item") or []
@@ -5906,7 +5998,7 @@ db_effectDes()
 
 def db_effectIcon():
     with open(data_path / "effectIcon.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]["effect"]
 
 
@@ -5975,12 +6067,12 @@ def db_effectIcon():
             analyze = i.get("analyze", '')
             args = i.get("args", '')
             come = i.get("come", '')
-            des = str(i.get("des", []))
-            tag = str(i.get("tag", []))
+            des = json_text(i.get("des", []))
+            tag = json_text(i.get("tag", []))
             tips = i.get("tips", '')
-            kind = str(i.get("kind", []))
-            pet_id = str(i.get("pet_id", []))
-            specific_id = str(i.get("specific_id", []))
+            kind = json_text(i.get("kind", []))
+            pet_id = json_text(i.get("pet_id", []))
+            specific_id = json_text(i.get("specific_id", []))
             effect_id = i.get("effect_id", 0)
             icon_id = i.get("icon_id", 0)
             id = i.get("id", 0)
@@ -6002,7 +6094,7 @@ def db_effectIcon():
 db_effectIcon()
 def db_effectInfo():
     with open(data_path / "effectInfo.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]["effect"]
     temp = {"id": 21, "args_num": 3, "info": "作用{0}回合，每回合反弹对手1/{2}的伤害"}
     root1.append(temp)
@@ -6016,10 +6108,10 @@ def db_effectInfo():
     root1.append(temp)
     root2 = data["root"]["param_type"]
     with open(data_path / "effectInfo_f.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root3 = data["root"]["Effect"]
     with open(data_path / "moves.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root4 = data["MovesTbl"]["Moves"]["Move"]
 
 
@@ -6101,7 +6193,7 @@ def db_effectInfo():
                         break
                 except Exception as e:
                     print(f"❌ 处理数据时出错：{e}，数据内容：{j}")
-            param = str(i.get("param", []))
+            param = json_text(i.get("param", []))
             args_num = i.get("args_num", 0)
             id = i.get("id", 0)
             key = i.get("key", "")
@@ -6128,7 +6220,7 @@ def db_effectInfo():
 db_effectInfo()
 def db_gems():
     with open(data_path / "gems.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     gem = data["gems"]["gem"]
 
 
@@ -6215,10 +6307,10 @@ def db_gems():
 db_gems()
 def db_items():
     with open(data_path / "itemsOptimizeCat.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]
     with open(data_path / "itemsTip.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     roots = data["root"]
 
 
@@ -6272,7 +6364,7 @@ def db_items():
 
     for i in reversed(root):
         with open(data_path / f"itemsOptimizeCatItems{i['ID']}.json", 'r', encoding='utf-8') as f:
-            data = json.load(f)
+            data = flex_load(f)
         r = data["root"]
         for j in r:
             try:
@@ -6303,7 +6395,7 @@ db_items()
 export_swf_to_png(ffdec_jar_path=FFDEC_JAR_PATH)
 def db_jb():
     with open(data_path / "partner.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]
 
 
@@ -6356,7 +6448,7 @@ def db_jb():
         try:
             type = i.get("type", "")
             partnerName = i.get("partnerName", "")
-            partnerMonsterId = str(i.get("partnerMonsterId", []))
+            partnerMonsterId = json_text(i.get("partnerMonsterId", []))
             cost = i.get("cost", 0)
             cursor.execute("""
                 INSERT INTO jb (type, partnerName, partnerMonsterId, cost)
@@ -6369,7 +6461,7 @@ def db_jb():
 db_jb()
 def db_mintmark():
     with open(data_path / "mintmark.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["MintMarks"]["MintMark"]
     root2 = data["MintMarks"]["MintMarkClass"]
 
@@ -6457,7 +6549,7 @@ def db_mintmark():
             Max = i.get("Max", 0)
             MaxAttriValue = i.get("MaxAttriValue") or []
             MintmarkClass = i.get("MintmarkClass", 0)
-            MonsterID = str(i.get("MonsterID") or [])
+            MonsterID = json_text(i.get("MonsterID") or [])
             Quality = i.get("Quality", 0)
             Rare = i.get("Rare", 0)
             Rarity = i.get("Rarity", 0)
@@ -6515,7 +6607,7 @@ db_mintmark()
 
 def db_moves():
     with open(data_path / "moves_done.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     move = data["root"]["moves"]["move"]
 
 
@@ -6588,8 +6680,8 @@ def db_moves():
             atk_type = i.get("atk_type", 0)
             category = i.get("category", 0)
             crit_rate = i.get("crit_rate", 1)
-            friend_side_effect = str(i.get("friend_side_effect", []))
-            friend_side_effect_arg = str(i.get("friend_side_effect_arg", []))
+            friend_side_effect = json_text(i.get("friend_side_effect", []))
+            friend_side_effect_arg = json_text(i.get("friend_side_effect_arg", []))
             id = i.get("id", 0)
             max_pp = i.get("max_pp", 0)
             mon_id = i.get("mon_id", 0)
@@ -6597,13 +6689,13 @@ def db_moves():
             name = i.get("name", '')
             power = i.get("power", 0)
             priority = i.get("priority", 0)
-            side_effect = str(i.get("side_effect", []))
-            side_effect_arg = str(i.get("side_effect_arg", []))
+            side_effect = json_text(i.get("side_effect", []))
+            side_effect_arg = json_text(i.get("side_effect_arg", []))
             type = i.get("type", 0)
             info = i.get("info", '')
             ordinary = i.get("ordinary", 0)
             hide = i.get("hide", '')
-            EffectText = str(i.get("EffectText", []))
+            EffectText = json_text(i.get("EffectText", []))
             cursor.execute("""
                 INSERT INTO moves (accuracy, atk_num, atk_type, category, crit_rate, friend_side_effect, friend_side_effect_arg, id, max_pp, mon_id, must_hit, name, power, priority, side_effect, side_effect_arg, type, info, ordinary, EffectText, hide)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -6615,23 +6707,23 @@ def db_moves():
 db_moves()
 def db_new_moves():
     with open(data_path / "sp_hide_moves.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]["ShowMoves"]
     root2 = data["root"]["SpMoves"]
     with open(data_path / "sp_hide_moves_shop.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root3 = data["root"]
     with open(data_path / "battlepass_shop.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root4 = data["root"]
     with open(data_path / "partnerEffectUpgrade.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root5 = data["root"]
     with open(data_path / "partner.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root6 = data["root"]
     with open(data_path / "exchange_clt.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root7 = data["root"]
 
 
@@ -6747,7 +6839,7 @@ db_new_moves()
 
 def db_petEffectIcon():
     with open(data_path / "petEffectIcon.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["data"]
 
 
@@ -6811,10 +6903,10 @@ def db_petEffectIcon():
 db_petEffectIcon()
 def db_pet_skin():
     with open(data_path / "pet_skin.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]
     with open(data_path / "pet_skin_rewardtype.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root2 = data["root"]
 
 
@@ -6903,14 +6995,14 @@ def db_pet_skin():
 db_pet_skin()
 def db_pet_skin_poly():
     with open(data_path / "pet_skin_poly.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]
 
     # 精灵名（monsters.json）与皮肤名（pet_skin.json），用于把 id 补成可读信息
     pet_names = {}
     try:
         with open(data_path / "monsters.json", 'r', encoding='utf-8') as f:
-            for p in json.load(f)["Monsters"]["Monster"]:
+            for p in flex_load(f)["Monsters"]["Monster"]:
                 pet_names[p.get("ID", 0)] = p.get("DefName", '')
     except Exception as e:
         print(f"[warn] 读取 monsters.json 失败，pet_skin_poly 的精灵名留空：{e}")
@@ -6918,7 +7010,7 @@ def db_pet_skin_poly():
     skin_info = {}
     try:
         with open(data_path / "pet_skin.json", 'r', encoding='utf-8') as f:
-            skin_data = json.load(f)
+            skin_data = flex_load(f)
         # 适配后的格式是 {"root": [...]}；官方原始格式是 {"PetSkins": {"Skin": [...]}}
             skin_rows = skin_data.get("root")
             if skin_rows is None:
@@ -7024,7 +7116,7 @@ db_pet_skin_poly()
 
 def db_signIcon_fight():
     with open(data_path / "signIcon_fight.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data.get("root") or []
     if isinstance(root, dict):
         root = root.get("item") or []
@@ -7163,7 +7255,7 @@ def db_xhcm():
     只有「与库里最后一期内容不同」时才追加；同一周期内多次调整用 seq_in_period 递增。
     """
     with open(data_path / "JackPotShop.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     shops = ((data.get("root") or {}).get("BlueChipShops") or {})
     items = shops.get("BulechipShop") or []
 
@@ -7293,7 +7385,7 @@ def _history_json_fields(table, field):
 def _history_load_rows(table):
     """读 data_path 下某个表，返回 {id: {字段: 值}}（只取白名单字段）。"""
     with open(data_path / f"{table}.json", "r", encoding="utf-8") as f:
-        data = json.load(f)
+        data = flex_load(f)
 
     items = None
     root = data.get("root")
@@ -7485,7 +7577,7 @@ def db_history():
 db_history()
 def db_pets():
     with open(data_path / "monsters.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["Monsters"]["Monster"]
     temp = {
         "Atk": 140,
@@ -7617,7 +7709,7 @@ def db_pets():
     }
     root.append(temp)
     with open(data_path / "petbook.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]["Monster"]
     temp = {
       "ID": 4543,
@@ -7632,10 +7724,10 @@ def db_pets():
     for i in root1:
         book.append(i["ID"])
     with open(data_path / "pet_advance.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root2 = data["root"]["Task"]
     with open(data_path / "awakendetail.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root3 = data["root"]["Task"]
     pro = []
     for i in root3:
@@ -7728,10 +7820,10 @@ def db_pets():
             SpDef = i.get("SpDef", 0)
             Spd = i.get("Spd", 0)
             HP = i.get("HP", 0)
-            LearnableMoves = str(i.get("LearnableMoves") or {})
-            ExtraMoves = str(i.get("ExtraMoves") or {})
-            SpExtraMoves = str(i.get("SpExtraMoves") or {})
-            ShowExtraMoves = str(i.get("ShowExtraMoves") or {})
+            LearnableMoves = json_text(i.get("LearnableMoves") or {}, style="pascal")
+            ExtraMoves = json_text(i.get("ExtraMoves") or {}, style="pascal")
+            SpExtraMoves = json_text(i.get("SpExtraMoves") or {}, style="pascal")
+            ShowExtraMoves = json_text(i.get("ShowExtraMoves") or {}, style="pascal")
             des = ''
             RealId = i.get("RealId", 0)
             if ID in book:
@@ -7772,7 +7864,7 @@ db_pets()
 
 def db_rich_text_tree():
     with open(data_path / "rich_text_tree.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data
 
 
@@ -7824,7 +7916,7 @@ def db_rich_text_tree():
         try:
             id = i.get('id', 0)
             pve = i.get('pve', 0)
-            text = str(i.get('text', []))
+            text = json_text(i.get('text', []))
             cursor.execute("""
                 INSERT INTO rich_text_tree (id, pve, text)
                 VALUES (?, ?, ?)
@@ -7836,7 +7928,7 @@ def db_rich_text_tree():
 db_rich_text_tree()
 def db_skill_effect():
     with open(data_path / "skill_effect.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["data"]
 
 
@@ -7920,7 +8012,7 @@ def db_skill_effect():
 db_skill_effect()
 def db_skillTypes():
     with open(data_path / "skillTypes.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]
 
 
@@ -7974,7 +8066,7 @@ def db_skillTypes():
         try:
             att = i.get("att", "")
             cn = i.get("cn", "")
-            en = str(i.get("en", []))
+            en = json_text(i.get("en", []))
             id = i.get("id", 0)
             is_dou = i.get("is_dou", 0)
             cursor.execute("""
@@ -7988,7 +8080,7 @@ def db_skillTypes():
 db_skillTypes()
 def db_stone():
     with open(data_path / "move_stones.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]
 
 
@@ -8045,7 +8137,7 @@ def db_stone():
             accuracy = i.get("accuracy", 0)
             id = i.get("id", 0)
             max_pp = i.get("max_pp", 0)
-            move_effect = str(i.get("move_effect", []))
+            move_effect = json_text(i.get("move_effect", []))
             name = i.get("name", "")
             power = i.get("power", 0)
             type = i.get("type", 0)
@@ -8060,7 +8152,7 @@ def db_stone():
 db_stone()
 def db_te_xing():
     with open(data_path / "new_se.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]
 
 
@@ -8140,7 +8232,7 @@ def db_te_xing():
 db_te_xing()
 def db_time():
     with open(data_path / "Activity_TimeUpdateConfig.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root = data["root"]
 
 
@@ -8216,10 +8308,10 @@ def db_time():
 db_time()
 def db_yin_zi():
     with open(data_path / "new_super_design.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]
     with open(data_path / "Fragment.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root2 = data["root"]
 
 
@@ -8337,16 +8429,10 @@ def db_yin_zi():
                 )
                 a1 = _pick(achievement, "BranchID", "branch_id", "BranchId", default=0)
                 a2 = _pick(achievement, "RuleID", "rule_id", "RuleId", default=0)
-                rule = str(_pick(rules, "Rule", "rule", default=[]))
-                easy_battle = str(
-                    _pick(i, "EasyBattle", "easy_battle", default={})
-                )
-                normal_battle = str(
-                    _pick(i, "NormalBattle", "normal_battle", default={})
-                )
-                hard_battle = str(
-                    _pick(i, "HardBattle", "hard_battle", default={})
-                )
+                rule = json_text(_pick(rules, "Rule", "rule", default=[]))
+                easy_battle = json_text(_pick(i, "EasyBattle", "easy_battle", default={}))
+                normal_battle = json_text(_pick(i, "NormalBattle", "normal_battle", default={}))
+                hard_battle = json_text(_pick(i, "HardBattle", "hard_battle", default={}))
                 break
             cursor.execute("""
                 INSERT INTO yin_zi (monster_id, needmon, reward_item, consume_pet, reward_mintmark, consume_mintmark, reward_icon, consume_icon, reward_move, consume_move, rarity, pet_limit, a1, a2, rule, easy_battle, normal_battle, hard_battle)
@@ -8359,13 +8445,13 @@ def db_yin_zi():
 db_yin_zi()
 def db_pvp():
     with open(data_path / "pvp_ban.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root1 = data["root"]
     with open(data_path / "pvp_ban_expert.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root2 = data["root"]
     with open(data_path / "pvpCostMode_cost.json", 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = flex_load(f)
     root3 = data["root"]
 
 
@@ -8417,7 +8503,7 @@ def db_pvp():
         try:
             id = i.get('quantity') or 0
             name = f"ban_{id}"
-            pet = str(i.get('name') or [])
+            pet = json_text(i.get('name') or [])
             time = ''
             cursor.execute("""
                 INSERT INTO pvp (name, pet, time)
@@ -8430,7 +8516,7 @@ def db_pvp():
         try:
             id = i.get('quantity') or 0
             name = f"expert_{id}"
-            pet = str([int(p) for p in i.get("name").split(';') if p.strip()] if i.get("name") else [])
+            pet = json_text([int(p) for p in i.get("name").split(';') if p.strip()] if i.get("name") else [])
             time = ''
             cursor.execute("""
                 INSERT INTO pvp (name, pet, time)
@@ -8443,7 +8529,7 @@ def db_pvp():
         try:
             id = i.get('cost') or 0
             name = f"cost_{id}"
-            pet = str([int(p) for p in i.get("pet").split(';') if p.strip()] if i.get("pet") else [])
+            pet = json_text([int(p) for p in i.get("pet").split(';') if p.strip()] if i.get("pet") else [])
             time = i.get('time') or ''
             cursor.execute("""
                 INSERT INTO pvp (name, pet, time)
