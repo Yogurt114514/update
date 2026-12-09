@@ -7743,6 +7743,7 @@ def db_pets():
     #   · 老精灵新增魂印      -> effectIcon 里新增了新的 Id（魂印 id 就是行 Id，effectId 只是效果共享）
     #   · 老精灵新增技能      -> LearnableMoves/ExtraMoves/SpExtraMoves/ShowExtraMoves 出现新技能 id
     #   · 其他                -> 沿用上一版 pets_*.db 里的 Time
+    # Change 列：new(新精灵) / hy(新增魂印) / jn(新增技能)，同版本多个用 / 连接，顺序 new -> hy -> jn
     # 基线：优先读同目录上一版 pets_*.db（含 pets_soul 快照）；没有任何上一版时用
     #       pets_time_seed.json（{id: time}）兜底，保证 CI 第一次升级也有历史值。
     # ------------------------------------------------------------------
@@ -7796,18 +7797,25 @@ def db_pets():
     except (FileNotFoundError, TypeError, ValueError):
         pass
 
-    seed_time = {}
+    seed_time, seed_change = {}, {}
     seed_file = Path(__file__).with_name("pets_time_seed.json")
     if seed_file.exists():
         try:
-            seed_time = {int(k): v for k, v in json.loads(seed_file.read_text('utf-8')).items()}
+            seed_raw = json.loads(seed_file.read_text('utf-8'))
+            for key, value in seed_raw.items():
+                if isinstance(value, (list, tuple)) and len(value) == 2:
+                    seed_time[int(key)] = value[0] or ''
+                    seed_change[int(key)] = value[1] or ''
+                else:
+                    seed_time[int(key)] = value or ''
+                    seed_change[int(key)] = ''
         except Exception as exc:
             print(f"[warn] pets_time_seed.json 读取失败：{exc}")
 
     def _load_prev_pets(db_file):
-        prev_time, prev_moves, prev_souls, prev_ids = {}, {}, {}, set()
+        prev_time, prev_changes, prev_moves, prev_souls, prev_ids = {}, {}, {}, {}, set()
         if not db_file:
-            return prev_time, prev_moves, prev_souls, prev_ids
+            return prev_time, prev_changes, prev_moves, prev_souls, prev_ids
         try:
             pconn = sqlite3.connect(f"file:{db_file}?mode=ro", uri=True)
         except sqlite3.Error:
@@ -7816,14 +7824,17 @@ def db_pets():
             pcur = pconn.cursor()
             cols = {row[1] for row in pcur.execute("PRAGMA table_info(pets)")}
             if not cols:
-                return prev_time, prev_moves, prev_souls, prev_ids
+                return prev_time, prev_changes, prev_moves, prev_souls, prev_ids
             time_col = "Time" if "Time" in cols else "'' AS Time"
-            for pid, ptime, lm, em, sm, shm in pcur.execute(
-                    f"SELECT ID, {time_col}, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves FROM pets"):
+            change_col = "Change" if "Change" in cols else "''"
+            for pid, ptime, pchange, lm, em, sm, shm in pcur.execute(
+                    f"SELECT ID, {time_col}, {change_col}, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves FROM pets"):
                 pid = int(pid)
                 prev_ids.add(pid)
                 if ptime:
                     prev_time[pid] = ptime
+                if pchange:
+                    prev_changes[pid] = pchange
                 ids = set()
                 for raw in (lm, em, sm, shm):
                     if not raw:
@@ -7842,7 +7853,7 @@ def db_pets():
                         continue
         finally:
             pconn.close()
-        return prev_time, prev_moves, prev_souls, prev_ids
+        return prev_time, prev_changes, prev_moves, prev_souls, prev_ids
 
     target_db = data_path / f"pets_{version1}.db"
     prev_db = None
@@ -7850,19 +7861,26 @@ def db_pets():
         others = sorted(p for p in data_path.glob("pets_*.db") if p.name != target_db.name)
         if others:
             prev_db = others[-1]
-    prev_time, prev_moves, prev_souls, prev_ids = _load_prev_pets(prev_db)
+    prev_time, prev_changes, prev_moves, prev_souls, prev_ids = _load_prev_pets(prev_db)
 
-    def pet_time_of(pet_id):
+    def pet_time_and_change(pet_id):
+        """返回 (Time, Change)；Change 为 new / hy / jn 的组合，用 / 连接。"""
         pid = int(pet_id)
         if not prev_ids:
-            return seed_time.get(pid, '')
+            return seed_time.get(pid, ''), seed_change.get(pid, '')
         if pid not in prev_ids:
-            return version1
-        new_moves = move_sig.get(pid, set()) - prev_moves.get(pid, set())
+            return version1, 'new'
         new_souls = soul_sig.get(pid, set()) - prev_souls.get(pid, set())
-        if new_moves or new_souls:
-            return version1
-        return prev_time.get(pid) or seed_time.get(pid, '')
+        new_moves = move_sig.get(pid, set()) - prev_moves.get(pid, set())
+        reasons = []
+        if new_souls:
+            reasons.append('hy')
+        if new_moves:
+            reasons.append('jn')
+        if reasons:
+            return version1, '/'.join(reasons)
+        return (prev_time.get(pid) or seed_time.get(pid, ''),
+                prev_changes.get(pid) or seed_change.get(pid, ''))
 
     def create_scheme_database(db_path):
         # 确保数据库所在目录存在
@@ -7882,6 +7900,7 @@ def db_pets():
                 ID INTEGER NOT NULL,        -- 
                 Name TEXT NOT NULL,  -- 
                 Time TEXT NOT NULL DEFAULT '',  -- 最后一次「新精灵 / 新增魂印 / 新增技能」的配置版本号
+                Change TEXT NOT NULL DEFAULT '',  -- 本版变化原因：new(新精灵)/hy(新增魂印)/jn(新增技能)，多个用 / 连接
                 Type INTEGER NOT NULL,  -- 
                 Height TEXT NOT NULL,  -- 
                 Weight TEXT NOT NULL,  -- 
@@ -7938,9 +7957,9 @@ def db_pets():
             ID = i.get("ID", 0)
             Name = i.get("DefName", '')
             try:
-                Time = pet_time_of(ID)
+                Time, Change = pet_time_and_change(ID)
             except (TypeError, ValueError):
-                Time = ''
+                Time, Change = '', ''
             Type = i.get("Type", 0)
             Height = ''
             Weight = ''
@@ -7974,18 +7993,18 @@ def db_pets():
                     NewSpd = j[1][5]
                     NewHP = j[1][0]
                     cursor.execute("""
-                        INSERT INTO pets (isBook, ID, Name, Time, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, NewAtk, NewSpAtk, NewDef, NewSpDef, NewSpd, NewHP, PetClass)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,(isBook, ID, Name, Time, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, NewAtk, NewSpAtk, NewDef, NewSpDef, NewSpd, NewHP, PetClass)
+                        INSERT INTO pets (isBook, ID, Name, Time, Change, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, NewAtk, NewSpAtk, NewDef, NewSpDef, NewSpd, NewHP, PetClass)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,(isBook, ID, Name, Time, Change, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, NewAtk, NewSpAtk, NewDef, NewSpDef, NewSpd, NewHP, PetClass)
                     )
                     flag = True
                     break
             if flag:
                 continue
             cursor.execute("""
-                INSERT INTO pets (isBook, ID, Name, Time, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, PetClass)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,(isBook, ID, Name, Time, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, PetClass)
+                INSERT INTO pets (isBook, ID, Name, Time, Change, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, PetClass)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,(isBook, ID, Name, Time, Change, Type, Height, Weight, Gender, Atk, SpAtk, Def, SpDef, Spd, HP, LearnableMoves, ExtraMoves, SpExtraMoves, ShowExtraMoves, des, RealId, PetClass)
             )
         except Exception as e:
             print(f"❌ 插入数据失败：{e}，数据内容：{i}")
