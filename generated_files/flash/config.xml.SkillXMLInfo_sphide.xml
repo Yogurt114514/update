@@ -303,6 +303,10 @@
 	<ShowMoves id="10100" monster="3311" newse="0" monstername="圣光灵神" moves="38634" movesname="众我的凯歌" item="0" itemname="完成能力强化" itemnumber="295001" itemtips="" movetype="2"/>
 	<ShowMoves id="10101" monster="3311" newse="0" monstername="圣光灵神" moves="38635" movesname="神诏之诀别" item="0" itemname="完成能力强化" itemnumber="295001" itemtips="" movetype="1"/>
 
+	<ShowMoves id="10102" monster="3994" newse="0" monstername="暴乱·格劳瑞" moves="38676" movesname="斥空奔雷" item="0" itemname="完成精灵觉醒" itemnumber="0" itemtips="" movetype="2"/>
+	<ShowMoves id="10103" monster="3994" newse="0" monstername="暴乱·格劳瑞" moves="29539" movesname="彻霄之钟" item="0" itemname="完成精灵觉醒" itemnumber="0" itemtips="" movetype="2"/>
+	<ShowMoves id="10104" monster="3994" newse="0" monstername="暴乱·格劳瑞" moves="38677" movesname="王·尘缨涣灭" item="0" itemname="完成精灵觉醒" itemnumber="0" itemtips="" movetype="2"/>
+	<ShowMoves id="10105" monster="3994" newse="0" monstername="暴乱·格劳瑞" moves="38678" movesname="王·天殛九陨" item="0" itemname="完成精灵觉醒" itemnumber="0" itemtips="" movetype="2"/>
 
 
 </config>

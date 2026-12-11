@@ -80505,10 +80505,16 @@
 		  <Move ID="33951" LearningLv="53"/>
 		  <Move ID="27048" LearningLv="57" Rec="1"/>
 		  <Move ID="33952" LearningLv="61" Rec="1"/>
+		  <AdvMove ID="38676" Tag="1"/>
+		  <AdvMove ID="29539" Tag="3"/>
+		  <AdvMove ID="38677" Tag="4"/>
 </LearnableMoves>
 <ExtraMoves>
 		 <Move ID="33953" LearningLv="76"/>
 </ExtraMoves>
+<SpExtraMoves>
+		 <Move ID="38678" LearningLv="76"/>
+</SpExtraMoves>
 </Monster>
 
 <Monster ID="3995" DefName="雪兔拉比" Type="34" GrowthType="4" HP="151" Atk="130" Def="96" SpAtk="70" SpDef="98" Spd="130" YieldingExp="130" CatchRate="0" YieldingEV="0 1 0 0 0 1" FreeForbidden="1" FuseMaster="0" FuseSub="0" Gender="1" PetClass="2655" FormParam="0" CharacterAttrParam="0" GradeParam="4" AddSeParam="1" Resist="1">
@@ -103984,6 +103990,30 @@
 		</ExtraMoves>
 	</Monster>
 	
+	<Monster ID="4974" DefName="髓影·多尔西斯" Type="75" GrowthType="4" HP="159" Atk="140" Def="120" SpAtk="70" SpDef="120" Spd="131" YieldingExp="140" CatchRate="0" YieldingEV="0 0 0 0 0 0" FreeForbidden="1" FuseMaster="0" FuseSub="0" Gender="0" PetClass="3635" FormParam="0" CharacterAttrParam="0" GradeParam="4" AddSeParam="1" Resist="1">
+		<LearnableMoves>
+			<Move ID="10086" LearningLv="1"/>
+			<Move ID="20491" LearningLv="5"/>
+			<Move ID="10225" LearningLv="9"/>
+			<Move ID="20746" LearningLv="13"/>
+			<Move ID="15877" LearningLv="17"/>
+			<Move ID="38673" LearningLv="21" Rec="1" Tag="1"/>
+			<Move ID="20229" LearningLv="25"/>
+			<Move ID="15879" LearningLv="29"/>
+			<Move ID="24216" LearningLv="33"/>
+			<Move ID="30665" LearningLv="37"/>
+			<Move ID="25438" LearningLv="41"/>
+			<Move ID="30666" LearningLv="45"/>
+			<Move ID="29537" LearningLv="49" Rec="1" Tag="2"/>
+			<Move ID="30667" LearningLv="53"/>
+			<Move ID="29538" LearningLv="57" Rec="1" Tag="3"/>
+			<Move ID="38674" LearningLv="61" Rec="1" Tag="4"/>
+		</LearnableMoves>
+		<ExtraMoves>
+			<Move ID="38675" LearningLv="76"/>
+		</ExtraMoves>
+	</Monster>
+	
 	
 	
 	
@@ -117469,6 +117499,8 @@
   <Monster ID="1400894" DefName="茉蕊儿" RealId="3322"/>
   <Monster ID="1400895" DefName="谐声先知·康迪亚克" RealId=""/>
   <Monster ID="1400896" DefName="究梦旅人·天循" RealId=""/>
+  <Monster ID="1400897" DefName="玄曜·格劳瑞" RealId=""/>
+  <Monster ID="1400898" DefName="纯白朝阳·梅赫维特" RealId=""/>
 
 </Monsters>
 

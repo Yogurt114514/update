@@ -1986,7 +1986,7 @@ TimeFlag:时间ID（后台使用，因为S不下架一般可以不配时间，�
             <Houtai GainValue="107470" NewSeID="5647" Forever="107493" Daily="12641" BossStartID="210029" BossEndID="210032" StatLog="2011130144"/>
         </Power>
     </Design>
-    <Design ID="63" TimeFlag="" Desc="20201120 S63奇莉奈">
+    <Design ID="63" TimeFlag="2190" Desc="20201120 S63奇莉奈">
         <Cover>
             <Cehua ZhizunItemID="1722924" TaskNames="" />
             <Houtai SuperEvolveID="0"/>
@@ -2067,7 +2067,7 @@ TimeFlag:时间ID（后台使用，因为S不下架一般可以不配时间，�
         </Power>
     </Design>
 
-	<Design ID="66" TimeFlag="" Desc="20201211 S66奇米奈">
+	<Design ID="66" TimeFlag="2190" Desc="20201211 S66奇米奈">
 		<Cover>
 			<Cehua ZhizunItemID="1723008" TaskNames="" />
 			<Houtai SuperEvolveID="0"/>

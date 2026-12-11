@@ -213,7 +213,7 @@ Desc:    刻印信息  tips的获得途径文字
 
 <Hotspot><!-- 本周热点 -->
 <item intro="全新精灵上线，快来看看吧！">
-      <place type= "0" ID="4973" ImageID= "4973" Label= "0"  Redirect="module" Go="app/FinalActivityPanel"/>
+      <place type= "0" ID="4974" ImageID= "4974" Label= "0"  Redirect="module" Go="app/FinalActivityPanel"/>
 	  <!-- <place type= "0" ID="4971" ImageID= "4971" Label= "0"  Redirect="module" Go="app/FinalActivityPanel"/> -->
 	  <!-- <place type= "0" ID="4972" ImageID= "4972" Label= "0"  Redirect="module" Go="app/FinalActivityPanel"/> -->
 	  <!-- <place type= "0" ID="4962" ImageID= "4962" Label= "0"  Redirect="module" Go="app/FinalActivityPanel"/> -->
@@ -255,8 +255,8 @@ Desc:    刻印信息  tips的获得途径文字
       <place type= "0" ID="4641" ImageID= "4641" Label= "0"  Redirect="map|module" Go="1679;app/ValleyExpeditionHatchMainPanel"/>-->
 
 
-      <place type= "1" ID="895" monID="4870" ImageID= "1400895" Label= "0" Redirect="module" Go="app/FinalActivityPanel"/>
-      <place type= "1" ID="896" monID="3847" ImageID= "1400896" Label= "0" Redirect="module" Go="app/FinalActivityPanel"/>
+      <place type= "1" ID="897" monID="3994" ImageID= "1400897" Label= "0" Redirect="module" Go="app/FinalActivityPanel"/>
+      <place type= "1" ID="898" monID="4853" ImageID= "1400898" Label= "0" Redirect="module" Go="app/FinalActivityPanel"/>
 	  <!-- <place type= "1" ID="894" monID="3613" ImageID= "1400894" Label= "0" Redirect="module" Go="app/FinalActivityPanel"/> -->
 	  <!-- <place type= "1" ID="882" monID="4353" ImageID= "1400882" Label= "0" Redirect="module" Go="app/FinalActivityPanel"/> -->
       <!-- <place type= "1" ID="847" monID="4911" ImageID= "1400846" Label= "0" Redirect="module" Go="app/FinalActivityPanel"/> -->
@@ -3939,7 +3939,7 @@ Desc:    刻印信息  tips的获得途径文字
 	<Monster ID="3629" DefName="龙裳" Type="冰 龙" Height="165" Weight="50" Features="龙裳拥有着与生俱来的冰雪操控能力，传闻她在诞生之时恰逢数九寒天之日..." mapID="103"/>
 	<Monster ID="3630" DefName="闪电犬" Type="电" Height="105" Weight="50" Features="科兹莫星的快递特派员，别看他小小的个子，送信的速度可是数一数二的！" mapID="1293"/>
 	<Monster ID="3631" DefName="跃迁狂剑·兰斯洛特" Type="机械 次元" Height="185" Weight="60" Features="兰斯洛特的完全体形态，是英灵殿中最强的勇士！千里无痕，万千凛锋，兰斯洛特已将剑术发挥到了极致！" mapID="103"/>
-	<Monster ID="3632" DefName="风暴女神·斯蒂亚" Type="飞行 超能" Height="175" Weight="55" Features="X战队之斯蒂亚完全体形态，面对猖獗的海盗毅然出击，最喜欢吃的食物是鲜蔬沙拉..." mapID="1294"/>
+	<Monster ID="3632" DefName="风暴女神·斯蒂亚" Type="飞行 超能" Height="175" Weight="55" Features="X战队之斯蒂亚完全体形态，面对猖獗的海盗毅然出击，最喜欢吃的食物是鲜蔬沙拉..." mapID="1294" Target="150162"/>
 	<Monster ID="3633" DefName="华特" Type="冰 超能" Height="85" Weight="25" Features="生活在卡鲁亚星的原住民，世世代代守护着镜湖雪原，它们最喜欢做的事情...额...大概是睡觉 = =！" mapID="1294"/>
 	<Monster ID="3634" DefName="卡恩特" Type="水 暗影" Height="265" Weight="95" Features="海盗队长门加萨的精灵，与水元素完美融为一体，拥有着排山倒海的能力！" mapID="1294"/>
 	<Monster ID="3635" DefName="莱瑞尔" Type="火 战斗" Height="165" Weight="45" Features="天启十二宫之狮子守护，性格狂野奔放十分热情，身边跟随的小狮子是她最忠诚的伙伴！" mapID="103" Target="295003"/>
@@ -4331,7 +4331,7 @@ Desc:    刻印信息  tips的获得途径文字
 	<Monster ID="4027" DefName="神鹿仙子" Type="远古 草" Height="900" Weight="30" Features="神鹿仙灵的超进化形态，游弋于山川林宇，是一只富有正义感的可爱生灵！" Redirect="map" Go="103"/>
 	<Monster ID="4028" DefName="影蝠" Type="神秘" Height="900" Weight="30" Features="天空中闪动的黑色瞬影，蝠翼煽动的同时，一股狰狞飓风揭地而起！" Redirect="map|module" Go="1425;app/MainLineTask_3344"/>
 	<Monster ID="4029" DefName="梵清兽灵" Type="冰 龙" Height="900" Weight="30" Features="呼啸的冻风覆盖寒域，刺骨的冰锥如同华衣，神明之姿让人望而生畏！" Redirect="map" Go="0"/>
-	<Monster ID="4030" DefName="瀚海界神" Type="水 战斗" Height="215" Weight="109" Features="瀚海界皇的完全体，完全掌控了大海的奥义，碧色清波听候他的差遣、河海波涛履行着他的意志！" Redirect="map|module" Go="1429;app/S25EvolutionOfTheEmperorOfTheVastSea"/>
+	<Monster ID="4030" DefName="瀚海界神" Type="水 战斗" Height="215" Weight="109" Features="瀚海界皇的完全体，完全掌控了大海的奥义，碧色清波听候他的差遣、河海波涛履行着他的意志！" Redirect="map|module" Go="1429;app/S25EvolutionOfTheEmperorOfTheVastSea" Target="150161"/>
 	<Monster ID="4031" DefName="芳馥·清酒" Type="自然 战斗" Height="167" Weight="52" Features="花清酒超进化形态，裹挟着花枝清香优雅的战斗！" Redirect="map" Go="0"/>
 	<Monster ID="4032" DefName="六界御神" Type="圣灵 光" Height="210" Weight="94" Features="六界神王完全体，挥动圣芒之剑、闪耀审判之光！" Redirect="map|module" Go="1428;app/S26SixRealmsGodKingPerfectMainPanel" Target="150136"/>
 	<Monster ID="4033" DefName="蔷薇·花信" Type="暗影 神秘" Height="900" Weight="30" Features="四月包月精灵，含羞矫色摇香影，带刺罗裳动粉腮！" Redirect="map" Go="0" Target="295005"/>
@@ -5273,12 +5273,13 @@ Desc:    刻印信息  tips的获得途径文字
 	<Monster ID="4971" DefName="黄月英" Type="暗影" Height="166" Weight="43" Features="才女黄月英，诸葛亮之妻，博览群书，集智于心，遍观天象，洞观玄机。"  Redirect="module" Go="app/FinalActivityPanel" Target="114191"/>
 	<Monster ID="4972" DefName="菲姆梅德" Type="暗影 神秘" Height="185" Weight="66" Features="2026年包月精灵，万象录之《剪接灵魂之人》。他是过去阿派罗尼亚的著名导演，对摄影有着独到的艺术造诣，只可惜没能导演出属于自己的结局。"  Redirect="module" Go="app/FinalActivityPanel" Target="121000"/>
 	<Monster ID="4973" DefName="师澜" Type="自然" Height="189" Weight="62" Features="师澜目前的职责是瓦伊图普的祭司，然而在前代塔普娜在世的时候，他是一名护卫，更早之前，他是海防队的队员。"  Redirect="module" Go="app/FinalActivityPanel" Target="153201/1044"/>
+	<Monster ID="4974" DefName="髓影·多尔西斯" Type="机械 邪灵" Height="241" Weight="103" Features="多尔西斯被拉卡伊人称为“最强的械灵战士”，它击坠过无数全副武装的瓦卡，也率领械灵侵入过法卡洛亚城。"  Redirect="module" Go="app/FinalActivityPanel" Target="153201/1048"/>
 
 	
 	<Monster ID="4995" DefName="镇世神岳·玄武" Type="机械 地面" Height="380" Weight="1500" Features="玄武，帕诺的远古神兽、大地的守护者——他曾以伟岸之躯抵御世间最凶猛的灾厄，碎为戈拉后以钢铁新壳归来，仍在守护帕诺之夜。" Redirect="module" Go="app/FinalActivityPanel" Target="150145"/>
 
 
 <!-- 以下为多形态精灵 -->
-	<Monster ID="13311" DefName="圣光灵神SP" Type="远古 圣灵" Height="188" Weight="78" Features="圣光灵神领悟到了圣光的真谛，将体内的力量转化为了更为强大的圣光，他对正义与守护的信念，从此变得更加坚定。" mapID="103" Target="114182"/>
+	<Monster ID="13311" DefName="圣光灵神SP" Type="远古 圣灵" Height="188" Weight="78" Features="圣光灵神领悟到了圣光的真谛，将体内的力量转化为了更为强大的圣光，他对正义与守护的信念，从此变得更加坚定。" mapID="103" Target="295001"/>
 
 </root>

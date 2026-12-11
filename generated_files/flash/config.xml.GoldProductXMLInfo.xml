@@ -24285,8 +24285,8 @@
 	<item icon="" itemID="1728664" price="40" vip="1" type="0" productType="-1" malldiscount="0" productID="262901" name="付费扫荡地狱关卡（托罗阿）"></item>
 	<item icon="" itemID="1728665" price="2" vip="1" type="0" productType="-1" malldiscount="0" productID="262902" name="购买获得托罗阿因子"></item>
 	<item icon="" itemID="1728666" price="798" vip="1" type="0" productType="-1" malldiscount="0" productID="262903" name="购买精灵【黄月英】"></item>
-	<item icon="" itemID="1728668" price="498" vip="1" type="0" productType="-1" malldiscount="0" productID="262904" name="购买皮肤：究梦旅人·天循道"></item>
-	<item icon="" itemID="1728669" price="398" vip="1" type="0" productType="-1" malldiscount="0" productID="262905" name="VIP特惠购买皮肤：究梦旅人·天循道"></item>
+	<item icon="" itemID="1728668" price="498" vip="1" type="0" productType="-1" malldiscount="0" productID="262904" name="购买皮肤：究梦旅人·天循"></item>
+	<item icon="" itemID="1728669" price="398" vip="1" type="0" productType="-1" malldiscount="0" productID="262905" name="VIP特惠购买皮肤：究梦旅人·天循"></item>
 	<item icon="" itemID="1728675" price="598" vip="1" type="0" productType="-1" malldiscount="0" productID="262906" name="至尊获得精灵【师澜】"></item>
 	<item icon="" itemID="1728676" price="30" vip="1" type="0" productType="-1" malldiscount="0" productID="262907" name="购买每日挑战次数（师澜）"></item>
 	<item icon="" itemID="1728677" price="20" vip="1" type="0" productType="-1" malldiscount="0" productID="262908" name="付费扫荡简单关卡（师澜）"></item>
@@ -24297,4 +24297,28 @@
 	<item icon="" itemID="1728682" price="60" vip="1" type="0" productType="-1" malldiscount="0" productID="262913" name="英雄盛典礼包·一"></item>
 	<item icon="" itemID="1728683" price="660" vip="1" type="0" productType="-1" malldiscount="0" productID="262914" name="英雄盛典礼包·二"></item>
 	<item icon="" itemID="1728684" price="498" vip="1" type="0" productType="-1" malldiscount="0" productID="262915" name="钻石购买戾夜萃魂·百罗鬼帝"></item>
+	<item icon="" itemID="1728685" price="10" vip="1" type="0" productType="-1" malldiscount="0" productID="262916" name="购买【归海引路人】游戏次数"></item>
+	<item icon="" itemID="1728686" price="298" vip="1" type="0" productType="-1" malldiscount="0" productID="262917" name="梅赫维特传说皮肤"></item>
+	<item icon="" itemID="1728687" price="598" vip="1" type="0" productType="-1" malldiscount="0" productID="262918" name="破晓者·英卡洛斯"></item>
+	<item icon="" itemID="1728688" price="398" vip="1" type="0" productType="-1" malldiscount="0" productID="262919" name="极速抢修·杰特洛"></item>
+	<item icon="" itemID="1728689" price="498" vip="1" type="0" productType="-1" malldiscount="0" productID="262920" name="凛夜将至·柯尔德"></item>
+	<item icon="" itemID="1728690" price="398" vip="1" type="0" productType="-1" malldiscount="0" productID="262921" name="荣光之约·蒙鲁特"></item>
+	<item icon="" itemID="1728691" price="398" vip="1" type="0" productType="-1" malldiscount="0" productID="262922" name="傲世飞将·吕布"></item>
+	<item icon="" itemID="1728692" price="398" vip="1" type="0" productType="-1" malldiscount="0" productID="262923" name="古典艺术·西曼德妮"></item>
+	<item icon="" itemID="1728693" price="398" vip="1" type="0" productType="-1" malldiscount="0" productID="262924" name="偶像叛客·蕊沃尔"></item>
+	<item icon="" itemID="1728694" price="498" vip="1" type="0" productType="-1" malldiscount="0" productID="262925" name="星际领航员·艾欧丽娅"></item>
+	<item icon="" itemID="1728695" price="798" vip="1" type="0" productType="-1" malldiscount="0" productID="262926" name="至尊获得精灵【髓影·多尔西斯】"></item>
+	<item icon="" itemID="1728696" price="30" vip="1" type="0" productType="-1" malldiscount="0" productID="262927" name="购买每日挑战次数（髓影·多尔西斯）"></item>
+	<item icon="" itemID="1728697" price="20" vip="1" type="0" productType="-1" malldiscount="0" productID="262928" name="付费扫荡简单关卡（髓影·多尔西斯）"></item>
+	<item icon="" itemID="1728698" price="30" vip="1" type="0" productType="-1" malldiscount="0" productID="262929" name="付费扫荡困难关卡（髓影·多尔西斯）"></item>
+	<item icon="" itemID="1728699" price="40" vip="1" type="0" productType="-1" malldiscount="0" productID="262930" name="付费扫荡地狱关卡（髓影·多尔西斯）"></item>
+	<item icon="" itemID="1728700" price="2" vip="1" type="0" productType="-1" malldiscount="0" productID="262931" name="购买获得髓影·多尔西斯因子"></item>
+	<item icon="" itemID="1728701" price="10" vip="1" type="0" productType="-1" malldiscount="0" productID="262932" name="购买游戏次数"></item>
+	<item icon="" itemID="1728705" price="2" vip="1" type="0" productType="-1" malldiscount="0" productID="262933" name="1218道具4"></item>
+	<item icon="" itemID="1728706" price="2" vip="1" type="0" productType="-1" malldiscount="0" productID="262934" name="1218道具5"></item>
+	<item icon="" itemID="1728707" price="2" vip="1" type="0" productType="-1" malldiscount="0" productID="262935" name="1218道具6"></item>
+	<item icon="" itemID="1728708" price="15" vip="1" type="0" productType="-1" malldiscount="0" productID="262936" name="1218道具7"></item>
+	<item icon="" itemID="1728709" price="8" vip="1" type="0" productType="-1" malldiscount="0" productID="262937" name="1218道具8"></item>
+	<item icon="" itemID="1728717" price="1" vip="1" type="0" productType="-1" malldiscount="0" productID="262938" name="购买狂雷结晶"></item>
+	<item icon="" itemID="1728718" price="598" vip="1" type="0" productType="-1" malldiscount="0" productID="262939" name="一键觉醒暴乱·格劳瑞"></item>
 </root>

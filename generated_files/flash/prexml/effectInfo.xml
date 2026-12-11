@@ -573,7 +573,7 @@
 	<Effect id="730" argsNum="7" info="下回合起，{0}回合内每回合{1}" param="0,1,0" analyze="[sprite name=iconHit]下回合起，{0}回合内每回合{1}（boss有效）"/>
 	<Effect id="731" argsNum="1" info="本回合打出致命一击则下{0}回合其它攻击技能必定致命一击" analyze="[sprite name=iconHit]本回合打出[color=#52a5f2]致命一击[/color]则下{0}回合其它攻击技能必定[color=#52a5f2]致命一击[/color]（boss有效）"/>
 	<Effect id="732" argsNum="6" info="本回合若没有打出致命一击则{0}" param="0,0,0" analyze="[sprite name=iconHit]本回合若没有打出[color=#52a5f2]致命一击[/color]则{0}（boss有效）"/>
-	<Effect id="733" argsNum="1" info="反转自身能力下降状态，反转成功则对手{0}" param="1,0,0" analyze="[sprite name=iconHit]反转自身能力下降状态，反转成功则对手[color=#57c975]{0}[/color]"/>
+	<Effect id="733" argsNum="1" info="反转自身能力下降状态，反转成功令对手{0}" param="1,0,0" analyze="[sprite name=iconHit]反转自身能力下降状态，反转成功令对手[color=#57c975]{0}[/color]"/>
 	<Effect id="734" argsNum="1" info="若对手不处于能力提升或下降状态时则恢复{0}点体力" analyze="[sprite name=iconHit]若对手不处于能力提升或下降状态时则恢复{0}点体力（boss有效）"/>
 	<Effect id="735" argsNum="2" info="若对手处于能力提升状态则下{0}回合先制+{1}" analyze="[sprite name=iconHit]若对手处于能力提升状态则下{0}回合[color=#52a5f2]先制[/color]+{1}"/>
 	<Effect id="736" argsNum="1" info="消除对手能力提升状态，消除成功则{0}回合内令对手使用的属性技能无效" analyze="[sprite name=iconHit]消除对手能力提升状态（boss有效），消除成功则{0}回合内令对手使用的属性技能无效"/>
@@ -2066,7 +2066,7 @@
 	<Effect id="2225" argsNum="1" info="减少对手体力上限的1/{0}" analyze="[sprite name=iconHit]减少对手体力上限的1/{0}"/>
 	<Effect id="2226" argsNum="1" info="解除双方所处的异常状态，解除成功则免疫下{0}次对手的攻击" analyze="[sprite name=iconHit]解除双方所处的异常状态，解除成功则免疫下{0}次对手的攻击"/>
 	<Effect id="2227" argsNum="1" info="消除对手能力提升状态，消除成功对手下{0}回合无法主动切换精灵" analyze="[sprite name=iconHit]消除对手能力提升状态，消除成功对手下{0}回合无法[color=#52a5f2]主动切换[/color]精灵"/>
-	<Effect id="2228" argsNum="2" info="{0}回合内对手造成的固定伤害和百分比伤害减少{1}%" analyze="[sprite name=iconHit]{0}回合内对手造成的[color=#52a5f2]固定伤害[/color]和[color=#52a5f2]百分比伤害[/color]减少{1}%"/>
+	<Effect id="2228" argsNum="2" info="{0}回合内对手造成的固定伤害、百分比伤害减少{1}%" analyze="[sprite name=iconHit]{0}回合内对手造成的[color=#52a5f2]固定伤害[/color]、[color=#52a5f2]百分比伤害[/color]减少{1}%"/>
 	<Effect id="2229" argsNum="1" info="{0}回合内使用技能则全属性+1，自身回合类效果、能力提升效果被消除、吸取时触发自身的登场效果" sp="1" analyze="[sprite name=iconHit]{0}回合内使用技能则[color=#52a5f2]全属性[/color]+1，自身[color=#52a5f2]回合类效果[/color]、能力提升效果被消除、[color=#52a5f2]吸取[/color]时触发自身的[color=#57c975]登场[/color]效果"/>
 	<Effect id="2230" argsNum="4" info="{0}回合内使用技能则恢复自身最大体力的1/{1}，若未恢复体力则{2}%令对手{3}" param="1,3,3" analyze="[sprite name=iconHit]{0}回合内使用技能则恢复自身最大体力的1/{1}，若未恢复体力则{2}%令对手[color=#57c975]{3}[/color]"/>
 	<Effect id="2231" argsNum="2" info="下{0}回合攻击命中时消耗自身体力的1/{1}并造成等量百分比伤害" analyze="[sprite name=iconHit]下{0}回合攻击命中时消耗自身体力的1/{1}并造成等量[color=#52a5f2]百分比伤害[/color]"/>
@@ -2484,6 +2484,14 @@
 	<Effect id="2632" argsNum="4" info="未击败对手时，若对手当回合未使用技能则吸取对手所有技能{0}点PP，每溢出{1}点对手{2}回合内先制-{3}" analyze="[sprite name=iconHit]未[color=#57c975]击败[/color]对手时，若对手[color=#52a5f2]当回合[/color]未使用技能则[color=#52a5f2]吸取[/color]对手所有技能{0}点PP，每溢出{1}点对手{2}回合内[color=#52a5f2]先制[/color]-{3}"/>
 	<Effect id="2633" argsNum="0" info="此技能位于1/2/3/4号位时，自身获得冠绝火龙/冠绝飞龙/冠绝岩龙/冠绝冰龙神力" analyze="[sprite name=iconInherent]此技能位于1/2/3/4号位时，自身获得[color=#f35555]冠绝火龙神力[/color]/[color=#f35555]冠绝飞龙神力[/color]/[color=#f35555]冠绝岩龙神力[/color]/[color=#f35555]冠绝冰龙神力[/color]"/>
 	<Effect id="2634" argsNum="3" info="对手为自身天敌或自身为对手天敌时，自身下{0}次受到高于{1}的攻击伤害后保留{2}点体力" analyze="[sprite name=iconHit]对手为自身天敌或自身为对手天敌时，自身下{0}次受到高于{1}的[color=#52a5f2]攻击伤害[/color]后[color=#52a5f2]保留[/color]{2}点体力"/>
+	<Effect id="2635" argsNum="0" info="取消本次攻击的致命一击，取消成功则自身下1次攻击必定打出致命一击，若致命一击来源中包含狂怒之雷则攻击后附加对手最大体力30%的百分比伤害" analyze="[sprite name=iconInherent]取消本次攻击的[color=#52a5f2]致命一击[/color]，取消成功则自身下1次攻击必定打出[color=#52a5f2]致命一击[/color]，若[color=#52a5f2]致命一击来源[/color]中包含[color=#f35555]狂怒之雷[/color]则攻击后附加对手最大体力30%的[color=#52a5f2]百分比伤害[/color]"/>
+	<Effect id="2636" argsNum="1" info="若自身上回合使用了攻击技能且未造成攻击伤害，则对手{0}回合内属性技能无效" analyze="[sprite name=iconHit]若自身上回合使用了攻击技能且未造成攻击伤害，则对手{0}回合内属性[color=#52a5f2]技能无效[/color]"/>
+	<Effect id="2637" argsNum="2" info="为对手附加{0}层鸣銮之罚，溢出时自身下{1}回合攻击无视对手攻击免疫效果" analyze="[sprite name=iconHit]为对手附加{0}层[color=#f35555]鸣銮之罚[/color]，溢出时自身下{1}回合攻击无视对手[color=#52a5f2]攻击免疫效果[/color]"/>
+	<Effect id="2638" argsNum="0" info="自身最大体力高于对手体力时先制+1" analyze="[sprite name=iconInherent]自身最大体力高于对手体力时[color=#52a5f2]技能先制[/color]+1"/>
+	<Effect id="2639" argsNum="0" info="每次在场限1次，攻击结束时，若本次攻击打出了致命一击且致命一击来源中包含狂怒之雷，则每有1个来源触发1次对手鸣銮之罚的效果，对手体力为0时鸣銮之罚中的百分比伤害改为于下次战斗阶段结束后附加" analyze="[sprite name=iconHit]每次在场限1次，[color=#57c975]攻击结束时[/color]，若本次攻击打出了[color=#52a5f2]致命一击[/color]且[color=#52a5f2]致命一击来源[/color]中包含[color=#f35555]狂怒之雷[/color]，则每有1个来源触发1次对手[color=#f35555]鸣銮之罚[/color]的效果，对手体力为0时[color=#f35555]鸣銮之罚[/color]中的[color=#52a5f2]百分比伤害[/color]改为于下次战斗阶段结束后附加"/>
+	<Effect id="2653" argsNum="0" info="消除对手回合类效果，消除成功自身恢复全部PP值" analyze="[sprite name=iconHit]消除对手[color=#52a5f2]回合类效果[/color]，消除成功自身恢复全部PP值"/>
+	<Effect id="2654" argsNum="2" info="若打出致命一击则每有{0}个致命一击来源自身免疫下{1}次受到的异常状态" analyze="[sprite name=iconHit]若打出[color=#52a5f2]致命一击[/color]则每有{0}个[color=#52a5f2]致命一击来源[/color]自身免疫下{1}次受到的异常状态"/>
+	<Effect id="2655" argsNum="3" info="若自身上次攻击技能的致命一击来源中包含狂怒之雷则对手{0}回合内属性技能无效，致命一击来源数达到{1}时回合数+{2}" analyze="[sprite name=iconHit]若自身上次攻击技能的[color=#52a5f2]致命一击来源[/color]中包含[color=#f35555]狂怒之雷[/color]则对手{0}回合内属性[color=#52a5f2]技能无效[/color]，[color=#52a5f2]致命一击来源[/color]数[color=#52a5f2]达到[/color]{1}时回合数+{2}"/>
 	
  </root>
  <!--
