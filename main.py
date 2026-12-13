@@ -7861,6 +7861,10 @@ def db_pets():
         others = sorted(p for p in data_path.glob("pets_*.db") if p.name != target_db.name)
         if others:
             prev_db = others[-1]
+        elif target_db.exists():
+            # 同版本重跑：同名 DB 就是上一轮生成的，直接拿它当基线
+            # （否则 prev 为空会整表退回 seed，把新精灵的 Time/Change 抹掉）
+            prev_db = target_db
     prev_time, prev_changes, prev_moves, prev_souls, prev_ids = _load_prev_pets(prev_db)
 
     def pet_time_and_change(pet_id):
