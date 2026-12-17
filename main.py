@@ -7574,6 +7574,31 @@ def db_history():
     conn.commit()
     conn.close()
     print(f"history.db 追加版本 {version}：共 {total} 处值变化")
+def db_nick(pet_ids):
+    """把 pets 表里的精灵 id 同步进 generated_files/db/nick.db（缺的补 "[]"，已有昵称不覆盖）。"""
+    DB_PATH = str(DB_DIR / "nick.db")
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cursor = conn.cursor()
+        cursor.execute(
+            "CREATE TABLE IF NOT EXISTS nick (id INTEGER PRIMARY KEY, nick TEXT NOT NULL DEFAULT '[]')"
+        )
+        existing = {int(row[0]) for row in cursor.execute("SELECT id FROM nick")}
+        missing = sorted({int(pid) for pid in pet_ids} - existing)
+        if missing:
+            cursor.executemany(
+                "INSERT INTO nick (id, nick) VALUES (?, '[]')",
+                [(pid,) for pid in missing],
+            )
+        # 空值/空串统一为 "[]"
+        cursor.execute("UPDATE nick SET nick='[]' WHERE nick IS NULL OR TRIM(nick)=''")
+        conn.commit()
+        conn.close()
+        print(f"nick.db 同步完成：总 {len(existing) + len(missing)} 条，本次新增 {len(missing)} 条")
+    except sqlite3.Error as exc:
+        print(f"[warn] nick.db 同步失败：{exc}")
+
+
 db_history()
 def db_pets():
     with open(data_path / "monsters.json", 'r', encoding='utf-8') as f:
@@ -8025,6 +8050,13 @@ def db_pets():
         conn.commit()
     except sqlite3.Error as exc:
         print(f"[warn] pets_soul 写入失败：{exc}")
+
+    # 把 pets 表里的精灵 id 同步进 nick.db：没有的补 "[]"（含本版新增精灵）
+    try:
+        cursor.execute("SELECT DISTINCT ID FROM pets")
+        db_nick([row[0] for row in cursor.fetchall()])
+    except sqlite3.Error as exc:
+        print(f"[warn] 读取 pets 精灵 id 失败：{exc}")
 
 db_pets()
 
