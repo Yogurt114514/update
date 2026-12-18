@@ -2635,23 +2635,26 @@ def parse_and_dump_buff(input_bytes_path, output_json_path):
 
     write_json(output_json_path, result)
 
-def parse_and_dump_signIcon_fight(input_bytes_path, output_json_path):
-    with open(input_bytes_path, "rb") as f:
-        data = f.read()
+def _parse_sign_icon_fight(data, has_args_type):
+    """解析 signIcon_fight.bytes。
 
+    2026-12-17 版 IItemItem 在 NumDes 之后、className 之前新增了
+    int argsType；旧版没有该字段。解析后必须刚好消费完整个 buffer，
+    否则视为结构不匹配。
+    """
     r = BytesReader(data)
     result = {"root": []}
 
     # 检查根布尔标志
     r.read_bool()
-    if not r.read_bool():
-        pass
-    else:
+    if r.read_bool():
         n = r.ReadSignedInt()
         for _ in range(n):
             temp = {}
             temp["Des"] = r.ReadUTFBytesWithLength()
             temp["NumDes"] = r.ReadUTFBytesWithLength()
+            if has_args_type:
+                temp["argsType"] = r.ReadSignedInt()
             temp["className"] = r.ReadUTFBytesWithLength()
             temp["dec"] = r.ReadUTFBytesWithLength()
             if r.read_bool():
@@ -2675,6 +2678,27 @@ def parse_and_dump_signIcon_fight(input_bytes_path, output_json_path):
                 temp["sptips"] = [r.ReadUTFBytesWithLength() for _ in range(e)]
             temp["tips"] = r.ReadUTFBytesWithLength()
             result["root"].append(temp)
+
+    pos = r.f.tell()
+    if pos != len(data):
+        raise ValueError(f"signIcon_fight 结构不匹配：解析到 {pos}/{len(data)} 字节")
+    return result
+
+
+def parse_and_dump_signIcon_fight(input_bytes_path, output_json_path):
+    with open(input_bytes_path, "rb") as f:
+        data = f.read()
+
+    # 新版每条多一个 int(argsType)，旧版没有：先按新版解析，失败再回退旧版。
+    last_err = None
+    for has_args_type in (True, False):
+        try:
+            result = _parse_sign_icon_fight(data, has_args_type)
+            break
+        except (EOFError, ValueError, struct.error) as e:
+            last_err = e
+    else:
+        raise ValueError(f"signIcon_fight.bytes 解析失败（新旧结构均不匹配）: {last_err}")
 
     write_json(output_json_path, result)
 
@@ -7151,7 +7175,8 @@ def db_signIcon_fight():
                 spDes TEXT NOT NULL,           -- 层数->分层描述，JSON 数组，元素形如 "1_文本"
                 spicon TEXT NOT NULL,          -- 层数->图标图号，JSON 数组，元素形如 "1_1"
                 sptips TEXT NOT NULL,          -- 层数->分层标题，JSON 数组，元素形如 "7_龙胆世无双"
-                tips TEXT NOT NULL             -- Flash 遗留提示文案
+                tips TEXT NOT NULL,            -- Flash 遗留提示文案
+                argsType INTEGER NOT NULL DEFAULT 0  -- 2026-12-17 新增字段
             );
             """
             cursor.execute(create_table_sql)
@@ -7190,8 +7215,8 @@ def db_signIcon_fight():
     for i in root:
         try:
             cursor.execute("""
-                INSERT INTO signIcon_fight (Des, NumDes, className, dec, frame, id, isShowNum, showmonster, showtime, sort, spDes, spicon, sptips, tips)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO signIcon_fight (Des, NumDes, className, dec, frame, id, isShowNum, showmonster, showtime, sort, spDes, spicon, sptips, tips, argsType)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,(
                     i.get("Des", '') or '',
                     i.get("NumDes", '') or '',
@@ -7207,6 +7232,7 @@ def db_signIcon_fight():
                     _as_json(i.get("spicon")),
                     _as_json(i.get("sptips")),
                     i.get("tips", '') or '',
+                    i.get("argsType", 0),
                 )
             )
         except Exception as e:
