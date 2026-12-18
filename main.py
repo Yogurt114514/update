@@ -997,6 +997,16 @@ def flex_load(fp):
     return json.load(fp, object_hook=FlexDict)
 
 
+def _short_float32(v: float) -> float:
+    """把 float32 还原为最短十进制表示，匹配官方 JSON 序列化（如 4.6，而非 4.599999904632568）。"""
+    bits = struct.pack("<f", v)
+    for p in range(1, 10):
+        t = float(f"{v:.{p}g}")
+        if struct.pack("<f", t) == bits:
+            return t
+    return v
+
+
 def write_json(output_json_path: str, result: dict) -> None:
     os.makedirs(os.path.dirname(output_json_path), exist_ok=True)
     with open(output_json_path, "w", encoding="utf-8") as f:
@@ -1187,8 +1197,9 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                 temp["EvolvFlag"] = r.ReadSignedInt()
                 temp["EvolvesTo"] = r.ReadSignedInt()
                 temp["EvolvingLv"] = r.ReadSignedInt()
+                temp["ExtraMoves"] = None
                 if r.read_bool():
-                    extramoves = {}
+                    extramoves = {"AdvMove": None, "Move": None, "SpMove": None}
                     if r.read_bool():
                         a = r.ReadSignedInt()
                         advmove = []
@@ -1198,7 +1209,7 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             a_t["LearningLv"] = r.ReadSignedInt()
                             a_t["Rec"] = r.ReadSignedInt()
                             a_t["Tag"] = r.ReadSignedInt()
-                            a_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             advmove.append(a_t)
                         extramoves["AdvMove"] = advmove
                     if r.read_bool():
@@ -1221,7 +1232,7 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             s_t["LearningLv"] = r.ReadSignedInt()
                             s_t["Rec"] = r.ReadSignedInt()
                             s_t["Tag"] = r.ReadSignedInt()
-                            s_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             spmove.append(s_t)
                         extramoves["SpMove"] = spmove
                     temp["ExtraMoves"] = extramoves
@@ -1229,8 +1240,9 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                 temp["Gender"] = r.ReadSignedInt()
                 temp["HP"] = r.ReadSignedInt()
                 temp["ID"] = r.ReadSignedInt()
+                temp["LearnableMoves"] = None
                 if r.read_bool():
-                    learnablemoves = {}
+                    learnablemoves = {"AdvMove": None, "Move": None, "SpMove": None}
                     if r.read_bool():
                         a = r.ReadSignedInt()
                         advmove = []
@@ -1240,7 +1252,7 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             a_t["LearningLv"] = r.ReadSignedInt()
                             a_t["Rec"] = r.ReadSignedInt()
                             a_t["Tag"] = r.ReadSignedInt()
-                            a_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             advmove.append(a_t)
                         learnablemoves["AdvMove"] = advmove
                     if r.read_bool():
@@ -1263,10 +1275,11 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             s_t["LearningLv"] = r.ReadSignedInt()
                             s_t["Rec"] = r.ReadSignedInt()
                             s_t["Tag"] = r.ReadSignedInt()
-                            s_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             spmove.append(s_t)
                         learnablemoves["SpMove"] = spmove
                     temp["LearnableMoves"] = learnablemoves
+                temp["Move"] = None
                 if r.read_bool():
                     move = {}
                     move["ID"] = r.ReadSignedInt()
@@ -1276,8 +1289,9 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                     temp["Move"] = move
                 temp["PetClass"] = r.ReadSignedInt()
                 temp["RealId"] = r.ReadSignedInt()
+                temp["ShowExtraMoves"] = None
                 if r.read_bool():
-                    showextramoves = {}
+                    showextramoves = {"AdvMove": None, "Move": None, "SpMove": None}
                     if r.read_bool():
                         a = r.ReadSignedInt()
                         advmove = []
@@ -1287,7 +1301,7 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             a_t["LearningLv"] = r.ReadSignedInt()
                             a_t["Rec"] = r.ReadSignedInt()
                             a_t["Tag"] = r.ReadSignedInt()
-                            a_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             advmove.append(a_t)
                         showextramoves["AdvMove"] = advmove
                     if r.read_bool():
@@ -1310,14 +1324,15 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             s_t["LearningLv"] = r.ReadSignedInt()
                             s_t["Rec"] = r.ReadSignedInt()
                             s_t["Tag"] = r.ReadSignedInt()
-                            s_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             spmove.append(s_t)
                         showextramoves["SpMove"] = spmove
                     temp["ShowExtraMoves"] = showextramoves
                 temp["SpAtk"] = r.ReadSignedInt()
                 temp["SpDef"] = r.ReadSignedInt()
+                temp["SpExtraMoves"] = None
                 if r.read_bool():
-                    spextramoves = {}
+                    spextramoves = {"AdvMove": None, "Move": None, "SpMove": None}
                     if r.read_bool():
                         a = r.ReadSignedInt()
                         advmove = []
@@ -1327,7 +1342,7 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             a_t["LearningLv"] = r.ReadSignedInt()
                             a_t["Rec"] = r.ReadSignedInt()
                             a_t["Tag"] = r.ReadSignedInt()
-                            a_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             advmove.append(a_t)
                         spextramoves["AdvMove"] = advmove
                     if r.read_bool():
@@ -1350,7 +1365,7 @@ def parse_and_dump_monsters(input_bytes_path, output_json_path):
                             s_t["LearningLv"] = r.ReadSignedInt()
                             s_t["Rec"] = r.ReadSignedInt()
                             s_t["Tag"] = r.ReadSignedInt()
-                            s_t["tag"] = r.ReadSignedInt()
+                            r.ReadSignedInt()  # discard deprecated lowercase tag
                             spmove.append(s_t)
                         spextramoves["SpMove"] = spmove
                     temp["SpExtraMoves"] = spextramoves
@@ -2213,7 +2228,7 @@ def parse_and_dump_item(input_bytes_path, output_json_path):
                         temp["catID"] = r.ReadSignedInt()
                         temp["isSpecial"] = r.ReadSignedInt()
                         temp["purpose"] = r.ReadSignedInt()
-                        temp["speed"] = r.ReadSignedInt()
+                        temp["speed"] = _short_float32(r.ReadFloat())
                         temp["type"] = r.ReadUTFBytesWithLength()
                         temp["wd"] = r.ReadSignedInt()
                     case 2:
@@ -2344,7 +2359,7 @@ def parse_and_dump_item(input_bytes_path, output_json_path):
                         temp["catID"] = r.ReadSignedInt()
                         temp["isSpecial"] = r.ReadSignedInt()
                         temp["purpose"] = r.ReadSignedInt()
-                        temp["speed"] = r.ReadSignedInt()
+                        temp["speed"] = _short_float32(r.ReadFloat())
                         temp["type"] = r.ReadUTFBytesWithLength()
                         temp["wd"] = r.ReadSignedInt()
                     case 14:
@@ -2473,6 +2488,38 @@ def parse_and_dump_item(input_bytes_path, output_json_path):
                         temp["UseMax"] = r.ReadSignedInt()
                         temp["catID"] = r.ReadSignedInt()
                         temp["purpose"] = r.ReadSignedInt()
+                        temp["wd"] = r.ReadSignedInt()
+                    case 27:
+                        temp["Bean"] = r.ReadSignedInt()
+                        temp["Hide"] = r.ReadSignedInt()
+                        temp["ID"] = r.ReadSignedInt()
+                        temp["IsMidle"] = r.ReadSignedInt()
+                        temp["Max"] = r.ReadSignedInt()
+                        temp["Name"] = r.ReadUTFBytesWithLength()
+                        temp["Sort"] = r.ReadSignedInt()
+                        temp["Tradability"] = r.ReadSignedInt()
+                        temp["VipTradability"] = r.ReadSignedInt()
+                        temp["catID"] = r.ReadSignedInt()
+                        temp["purpose"] = r.ReadSignedInt()
+                        temp["wd"] = r.ReadSignedInt()
+                    case 28 | 29 | 30:
+                        temp["Bean"] = r.ReadSignedInt()
+                        temp["Hide"] = r.ReadSignedInt()
+                        temp["ID"] = r.ReadSignedInt()
+                        temp["LifeTime"] = r.ReadSignedInt()
+                        temp["Max"] = r.ReadSignedInt()
+                        temp["Name"] = r.ReadUTFBytesWithLength()
+                        temp["Price"] = r.ReadSignedInt()
+                        temp["RepairPrice"] = r.ReadSignedInt()
+                        temp["Sort"] = r.ReadSignedInt()
+                        temp["UseMax"] = r.ReadSignedInt()
+                        temp["VipOnly"] = r.ReadSignedInt()
+                        temp["actionDir"] = r.ReadSignedInt()
+                        temp["catID"] = r.ReadSignedInt()
+                        temp["isSpecial"] = r.ReadSignedInt()
+                        temp["purpose"] = r.ReadSignedInt()
+                        temp["speed"] = r.ReadSignedInt()
+                        temp["type"] = r.ReadUTFBytesWithLength()
                         temp["wd"] = r.ReadSignedInt()
                 items.append(temp)
             resul["root"] = items
