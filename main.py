@@ -25,7 +25,7 @@ from typing import Any, TypeVar
 
 import UnityPy
 import xml.etree.ElementTree as ET
-from PIL import ImageFile
+from PIL import Image, ImageFile
 from typing_extensions import ParamSpec, override
 
 # 依赖的辅助模块在仓库根目录，不依赖 Windows 的 D:\Data 路径
@@ -4093,6 +4093,21 @@ def export_mount_pet_from_cloth_swf(ffdec_jar_path, prop_root: Path, zoom: float
             print(f"座驾 {item_id} pet 导出失败：{type(e).__name__} - {e}")
 
 
+def trim_transparent_png(src_png, dst_png):
+    """按 alpha 通道把 PNG 四边裁到第一个非透明像素（alpha > 0）后另存为 dst_png。
+
+    返回 (裁剪前尺寸, 裁剪后尺寸)；整张全透明时返回 None，不写 dst_png。
+    """
+    with Image.open(src_png) as im:
+        rgba = im.convert("RGBA")
+        bbox = rgba.getchannel("A").getbbox()
+        if bbox is None:
+            return None
+        trimmed = rgba.crop(bbox)
+        trimmed.save(dst_png, format="PNG")
+        return rgba.size, trimmed.size
+
+
 def export_typef_from_ui_swf(type_ids, dest_dir, ffdec_jar_path, zoom=10):
     """从 UI.swf 的 Icon_PetType_{id} 按钮导出属性大图到 dest_dir/{id}.png（默认 1000% = zoom 10）。"""
     dest_dir = Path(dest_dir)
@@ -4200,9 +4215,13 @@ def export_typef_from_ui_swf(type_ids, dest_dir, ffdec_jar_path, zoom=10):
                     continue
                 up_png = pngs[0]
             target = dest_dir / f"{tid}.png"
-            shutil.copy2(up_png, target)
+            trimmed = trim_transparent_png(up_png, target)
+            if trimmed is None:
+                print(f"typef 导出图全透明，跳过：{target.name}")
+                continue
             saved += 1
-            print(f"typef 导出成功：{target.name}")
+            old_size, new_size = trimmed
+            print(f"typef 导出成功：{target.name} ({old_size[0]}x{old_size[1]} -> {new_size[0]}x{new_size[1]})")
         print(f"typef 从 UI.swf 导出完成：{saved}/{len(missing)}")
     except Exception as e:
         print(f"typef(UI.swf) 导出失败：{type(e).__name__} - {e}")
