@@ -1,7 +1,8 @@
 # 运行 main.py 所需的第三方依赖
 httpx
 requests
-UnityPy
+# 锁定 1.25.4：1.26.2（2026-12-29 发布）在 Linux CI 上解包会触发 SIGSEGV（exit code 139）
+UnityPy==1.25.4
 Pillow
 pytz
 typing-extensions

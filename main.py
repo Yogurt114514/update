@@ -404,31 +404,22 @@ def _http_get_text(url: str, timeout: int = 30) -> str:
 
 
 def get_server_unity_version() -> str:
-    """读取服务器已发布的 version1。
+    """读取服务器 /unity-json 目录已发布的 version1。
 
-    新接口 /api/version/version1.txt 返回 JSON（content 字段），
-    旧接口 /unity-json/version1.txt 返回纯文本；两个都试，避免接口迁移后一直 404。
+    必须读 {UNITY_JSON_SERVER}/version1.txt（由 unity-json 流水线在全部 JSON 就绪后写出），
+    不能读 /api/version/version1.txt（那是旧目录 新数据/version1.txt，依赖本脚本推送后才更新，
+    先读它会导致版本死锁并空等超时）。
     """
-    urls = [
-        f"{UNITY_JSON_API}/api/version/version1.txt",
-        f"{UNITY_JSON_SERVER}/version1.txt",
-    ]
-    last_err: Exception | None = None
-    for url in urls:
-        try:
-            res = requests.get(url, timeout=30)
-            if res.status_code != 200:
-                last_err = RuntimeError(f"HTTP {res.status_code}: {url}")
-                continue
-            text = res.text.strip()
-            if text.startswith("{"):
-                text = str(json.loads(text).get("content", "")).strip()
-            if text:
-                return text
-            last_err = RuntimeError(f"version1 为空: {url}")
-        except Exception as e:
-            last_err = e
-    raise RuntimeError(f"读取服务器 version1 失败: {last_err}")
+    url = f"{UNITY_JSON_SERVER}/version1.txt"
+    res = requests.get(url, timeout=30)
+    if res.status_code != 200:
+        raise RuntimeError(f"读取服务器 version1 失败: HTTP {res.status_code}: {url}")
+    text = res.text.strip()
+    if text.startswith("{"):
+        text = str(json.loads(text).get("content", "")).strip()
+    if not text:
+        raise RuntimeError(f"读取服务器 version1 失败: version1 为空: {url}")
+    return text
 
 
 def trigger_server_unity_pipeline() -> bool:
