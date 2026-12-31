@@ -5999,23 +5999,53 @@ def db_effectDes():
             print(f"❌ 插入数据失败：{e}，数据内容：{i}")
     conn.commit()
 
-    # 把旧库里的 signbuff 值搬回来（手工微调优先于自动映射）
+    # 从官方 DefaultPackage manifest 提取实际存在的 battleeffect/signbuff/*.png 文件名；
+    # 避免像 243（神代元素）这种只有 243_xxx 后缀图、无裸 243.png 的条目写入 404 图标。
+    _valid_sb: set[str] = set()
+    _default_manifest = globals().get("manifest")
+    if isinstance(_default_manifest, dict):
+        for _a in (_default_manifest.get("PackageAssetInfos") or ()):
+            if not isinstance(_a, dict):
+                continue
+            _p = (_a.get("AssetPath") or "").replace("\\", "/").lower()
+            if "/battleeffect/signbuff/" in _p and _p.endswith(".png"):
+                _stem = os.path.splitext(os.path.basename(_p))[0].strip()
+                if _stem:
+                    _valid_sb.add(_stem)
+
+    # 把旧库里的 signbuff 值搬回来（手工微调优先于自动映射；同时剔除官方包里不存在的无效 token）
     if _prev_signbuff:
         _restored = 0
+        _pruned = 0
         for _rid, _row_id, _row_kd in cursor.execute(
                 "SELECT rowid, id, kinddes FROM effectDes").fetchall():
             _keep = _prev_signbuff.get((int(_row_id), _row_kd or ""))
-            if _keep:
-                cursor.execute("UPDATE effectDes SET signbuff = ? WHERE rowid = ?", (_keep, _rid))
-                _restored += 1
+            if not _keep:
+                continue
+            if _valid_sb:
+                try:
+                    _parsed = json.loads(_keep)
+                except Exception:
+                    _parsed = None
+                if isinstance(_parsed, list):
+                    _filtered = [
+                        _t for _t in _parsed
+                        if isinstance(_t, str) and (_t == "" or _t.strip().lower() in _valid_sb)
+                    ]
+                    if len(_filtered) != len(_parsed):
+                        _pruned += len(_parsed) - len(_filtered)
+                        _keep = json.dumps(_filtered, ensure_ascii=False)
+            cursor.execute("UPDATE effectDes SET signbuff = ? WHERE rowid = ?", (_keep, _rid))
+            _restored += 1
         conn.commit()
         if _restored:
-            print(f"✅ effectDes.signbuff 已沿用旧库 {_restored} 行")
+            print(f"✅ effectDes.signbuff 已沿用旧库 {_restored} 行（剔除无效 token {_pruned} 个）")
 
     # ---- signbuff：按 signIcon_fight 把图标 id 补进 effectDes（只更新能匹配到的行）----
     # 规则：① spicon 非空时用 sptips 的「层数_名字」匹配 → 存 "{id}_{图标号}"
     #       （图标号由 spicon 的「层数_图号」映射，缺省用层数），优先级最高；
-    #       ② dec == kinddes → 存该行 id，但当该 id 已被 _N 覆盖时丢弃（只留 "163_1"）。
+    #       ② dec == kinddes → 存该行 id，但当该 id 已被 _N 覆盖时丢弃（只留 "163_1"）；
+    #       ③ 若已加载官方 DefaultPackage manifest，仅保留官方资源包里实际存在的 PNG。
     # 默认只填空值，避免覆盖手工微调；SIGNBUFF_REFRESH=1 时全部按配置重刷。
     try:
         with open(data_path / "signIcon_fight.json", 'r', encoding='utf-8') as f:
@@ -6063,6 +6093,8 @@ def db_effectDes():
             for _v in (sign_by_dec.get(_key) or []):
                 if _v not in _covered and _v not in _val:
                     _val.append(_v)
+            if _valid_sb:
+                _val = [_v for _v in _val if _v.strip().lower() in _valid_sb]
             if not _val:
                 continue
             if (not _refresh) and _cur_val not in ("", "[]"):
