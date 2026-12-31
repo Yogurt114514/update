@@ -2071,6 +2071,12 @@ eg:
 		</Out>
 	</Bonus>
 	
+	<Bonus ID="2323" NewStatId="" Desc="20261231 一月包月精灵">
+		<Out ID="1" >
+			<Monster ID="4983" ExtraMove="1" NewSeID="6485" Lv="100" Name="卡纳洛阿"/>
+		</Out>
+	</Bonus>
+	
 	
 	
 	

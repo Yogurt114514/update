@@ -2,7 +2,7 @@
 	<item id="2001" name="新兵训练营" Ename="Destination Reached" pic="2001" sound="BGM_001" PlayerXYZ="300,300" NPCID="5,13,4,3,11,10,9,8,7,6,2,12" NPCScale="1" NPCXYZ="583,288_171,360_249,396_337,438_855,332_890,364_950,396_583,397_657,396_623,439_762,420_583,471" hidenAllPlayers="1" />
 	<item id="2002" name="船长室" Ename="Destination Reached" pic="4" sound="2" GroupID="10101" PlayerXYZ="104,446" NPCID="27" NPCScale="1" NPCXYZ="380,370" />
 	<item id="2003" name="精灵中心" Ename="Destination Reached" pic="5" sound="embed_5" GroupID="10102" PlayerXYZ="707,429" NPCID="33" NPCScale="1" NPCXYZ="365,380" />
-	<item id="2004" name="传送舱" Ename="Destination Reached" pic="1" sound="1" GroupID="10103" PlayerXYZ="467,404" NPCID="28" NPCScale="1" NPCXYZ="350,430" enterMap="1" />
+	<item id="2004" name="传送舱" Ename="Destination Reached" pic="1" sound="1" GroupID="10103" PlayerXYZ="467,404" NPCID="28" NPCScale="1" NPCXYZ="350,430" />
 	<item id="2005" name="瞭望舱" Ename="Destination Reached" pic="7" sound="BGM_104A" GroupID="10104" PlayerXYZ="190,485" NPCID="32" NPCScale="1" NPCXYZ="865,390" />
 	<item id="2006" name="瞭望露台" Ename="Destination Reached" pic="103" sound="2" GroupID="10105" PlayerXYZ="200,460" NPCID="35" NPCScale="1" NPCXYZ="325,455" />
 	<item id="2007" name="发明室" Ename="Destination Reached" pic="107" sound="3" GroupID="10106" PlayerXYZ="300,270" NPCID="26" NPCScale="1" NPCXYZ="870,410" />
@@ -708,7 +708,7 @@
 	<item id="2163" name="空场景占位" Ename="Destination Reached" pic="2163" />
 	<item id="2164" name="犹尔尼斯星" Ename="Destination Reached" pic="2164" sound="2026yuris_01" GroupID="22002" GroupName="犹尔尼斯星" PlayerXYZ="163,232" WildBossNum="3" WildBossPoint="282,314_184,261_664,366_802,307_936,213_1007,336_1152,253_1341,385_1341,385" WildBossLifeTime="8" WildBossID="4858,4859" MapRatio="1" />
 	<item id="2165" name="传送舱" notes="新春版本" Ename="Destination Reached" pic="2165" sound="BGM_158A" PlayerXYZ="608,408" NPCID="304" NPCScale="1" NPCXYZ="214,369" MapRatio="1" />
-	<item id="2166" name="太阳神殿" Ename="Destination Reached" pic="2166" sound="2026yearsvip" GroupID="22001" GroupName="维茨洛奇坦星" PlayerXYZ="670,400" NPCID="303" NPCScale="1" NPCXYZ="345,240" MapRatio="1" />
+	<item id="2166" name="太阳神殿" Ename="Destination Reached" pic="2166" sound="2026yearsvip" GroupID="22001" GroupName="维茨洛奇坦星" PlayerXYZ="670,400" MapRatio="1" />
 	<item id="2167" name="虫巢" Ename="Destination Reached" pic="2167" sound="2026yuris_02" GroupID="22002" GroupName="犹尔尼斯星" PlayerXYZ="240,380" MapRatio="1" />
 	<item id="2168" name="化乐天林海" Ename="Destination Reached" pic="2168" sound="2026wil_01" GroupID="22003" GroupName="薇星" PlayerXYZ="400,900" WildBossNum="3" WildBossPoint="108,880_470,880_1020,720_960,900_230,380_500,320_850,310_1320,340_670,610" WildBossLifeTime="8" WildBossID="4893" WildBossWeight="1" MapRatio="1" />
 	<item id="2169" name="自在天飞船" Ename="Destination Reached" pic="2169" sound="2026wil_04" GroupID="22003" GroupName="薇星" PlayerXYZ="340,430" WildBossNum="3" WildBossPoint="60,370_190,420_220,320_330,430_500,450_650,410_820,420_960,360_720,310" WildBossLifeTime="8" WildBossID="4884" WildBossWeight="1" MapRatio="1" />
@@ -726,5 +726,5 @@
 	<item id="2181" name="阿尔法星溶洞" notes="剧情场景" Ename="Destination Reached" pic="2181" sound="BGM_851" PlayerXYZ="225,400" MapRatio="1" />
 	<item id="2182" name="阿尔法星溶洞" notes="真实场景" Ename="Destination Reached" pic="2182" sound="BGM_851" GroupID="20106" PlayerXYZ="225,400" MapRatio="1" />
 	<item id="2183" name="塞西利亚花海" notes="真实场景" Ename="Destination Reached" pic="2183" sound="BGM_852" GroupID="20108" PlayerXYZ="220,400" NPCID="306" NPCScale="0.45" NPCXYZ="500,330" MapRatio="1" />
-	<item id="2184" name="场景占位" notes="真实场景" Ename="Destination Reached" pic="2184" sound="rakai_03_bgm" PlayerXYZ="530,400" MapRatio="1" />
+	<item id="2184" name="远海神殿" notes="真实场景" Ename="Destination Reached" pic="2184" sound="rakai_03_bgm" PlayerXYZ="530,400" NPCID="313" NPCScale="0.3" NPCXYZ="750,250" enterMap="1" MapRatio="1" />
 </root>

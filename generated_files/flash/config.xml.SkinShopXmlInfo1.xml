@@ -168,6 +168,15 @@ activity id: 961 & 963:因为是复用,只要截止时间正确即可, 若延长
         
     </Activity>
 	
+	<Activity ID="982" Name="2027 包月精灵(年费vip直接领取)">
+        <TimeLimit TID="1" Type="1" StartTime="2026-12-31 10:00:00" EndTime="2027-12-31 10:00:00"/>
+    </Activity>
+    <Activity ID="983" Name="2027 包月精灵(当前包月精灵领取)">
+        <TimeLimit TID="1" Type="1" StartTime="2026-12-31 10:00:00" EndTime="2027-01-29 10:00:00"/>
+
+        
+    </Activity>
+	
     <Activity ID="1001" Name="VIP绝版精灵返场">
         <TimeLimit TID="1" Type="1" StartTime="2023-12-15 00:00:00" EndTime="2024-01-26 00:00:00"/>
 		<TimeLimit TID="2" Type="1" StartTime="2024-01-26 00:00:00" EndTime="2024-03-01 00:00:00"/>

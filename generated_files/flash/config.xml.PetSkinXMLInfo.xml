@@ -2629,7 +2629,7 @@ Year：该皮肤所属的年份（当前仅面向巅峰时装）
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>
 
-	<Skin ID="786" MonID="4853" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="永恒之日·梅赫维特" Go="app/FinalActivityPanel" GoType="module" Jumptarget="114028">
+	<Skin ID="786" MonID="4853" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="永恒之日·梅赫维特" >
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>
 
@@ -3064,29 +3064,38 @@ Year：该皮肤所属的年份（当前仅面向巅峰时装）
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>
     
-    <Skin ID="895" MonID="4870" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="谐声先知·康迪亚克" Go="app/FinalActivityPanel" GoType="module" Jumptarget="2">
+    <Skin ID="895" MonID="4870" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="谐声先知·康迪亚克" >
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>
     
-    <Skin ID="896" MonID="3847" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="究梦旅人·天循" Go="app/FinalActivityPanel" GoType="module" Jumptarget="114193">
+    <Skin ID="896" MonID="3847" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="究梦旅人·天循" >
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>	
 
-	<Skin ID="897" MonID="3994" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="2" Name="玄曜·格劳瑞" Go="app/FinalActivityPanel" GoType="module" Jumptarget="114017">
+	<Skin ID="897" MonID="3994" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="2" Name="玄曜·格劳瑞" >
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>	
 
-    <Skin ID="898" MonID="4853" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="纯白朝阳·梅赫维特" Go="app/FinalActivityPanel" GoType="module" Jumptarget="114194">
+    <Skin ID="898" MonID="4853" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="纯白朝阳·梅赫维特" >
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>	
 
-    <Skin ID="899" MonID="3311" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs=""  Name="圣光灵皇" Go="app/FinalActivityPanel" GoType="module" Jumptarget="2">
+    <Skin ID="899" MonID="3311" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs=""  Name="圣光灵皇" >
 		<SkinKind ID="1" Type="2" LifeTime="0"/>
 	</Skin>	
 
     <Skin ID="900" MonID="4599" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="8" Name="织夜寻鹿·索杰德尔" Go="app/FinalActivityPanel" GoType="module" Jumptarget="114196">
 		<SkinKind ID="1" Type="2" LifeTime="0" SkinType="11"/>
 	</Skin>	
+
+    <Skin ID="901" MonID="4982" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="20" Name="梦海引渡人·神流" Go="app/FinalActivityPanel" GoType="module" Jumptarget="114198">
+		<SkinKind ID="1" Type="2" LifeTime="0" SkinType="23"/>
+	</Skin>	
+
+    <Skin ID="902" MonID="4270" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="熔沙琉光·提西弗涅" Go="app/FinalActivityPanel" GoType="module" Jumptarget="2">
+		<SkinKind ID="1" Type="2" LifeTime="0"/>
+	</Skin>	
+
 
 	<!-- <Skin ID="000" MonID="000" Target="0" Occasion="1" AddWay="1" Attribute="" SkinEffectID="" SkinEffectArgs="" Type="3" Name="复制模版"> -->
 	<!-- <SkinKind ID="1" Type="2" LifeTime="0"/> -->

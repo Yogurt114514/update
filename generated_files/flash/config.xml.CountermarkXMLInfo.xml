@@ -3841,6 +3841,7 @@
     <MintMark ID="42742" Type="3" Rare="5" Quality="5" MintmarkLevel="5" Grade="5" BaseHoleNum="1" BaseAttriValue="7 3 0 3 3 10" MaxAttriValue="75 37 0 37 37 94" MintmarkClass="11" Level="100" Max="99" Des="V17·圣光" EffectDes="攻击7/75,防御3/37,特防3/37,速度3/37,体力9/94"/>
     <MintMark ID="42743" Type="3" Rare="1" Quality="5" MintmarkLevel="5" Grade="5" BaseHoleNum="1" BaseAttriValue="0 2 4 2 3 9" MaxAttriValue="0 25 45 25 35 90" MonsterID="4971" Level="100" Max="99" Des="黄月英专属全能刻印" EffectDes="防御2/25,特攻4/45,特防2/25,速度3/35,体力9/90"/>
     <MintMark ID="42744" Type="3" Rare="3" Quality="5" MintmarkLevel="5" Grade="5" BaseHoleNum="1" BaseAttriValue="0 2 5 2 4 10" MaxAttriValue="0 25 55 25 40 100" Level="100" Max="99" MintmarkClass="61" Des="七沙曜日" EffectDes="防御2/25,特攻5/55,特防2/25,速度4/40,体力10/100"/>
+	<MintMark ID="42745" Type="3" Rare="1" Quality="5" MintmarkLevel="5" Grade="5" BaseHoleNum="1" BaseAttriValue="0 2 5 2 3 10" MaxAttriValue="0 25 55 25 30 100" MonsterID="4982" Level="100" Max="99" Des="神流专属全能刻印" EffectDes="防御2/25,特攻5/55,特防2/25,速度3/30,体力10/100"/>
 
 
 

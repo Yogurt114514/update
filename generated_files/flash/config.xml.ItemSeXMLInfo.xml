@@ -1381,6 +1381,21 @@ AddArgs：       背包展示套装增加的属性：0 固定值  1 百分比  �
 		<Rank Lv="0" Attribute="0 50 0 50 0 0" AddWay="0" BattleLv="0 0 0 0 0 0" OtherAttribute="0 0 0" EffectID="" EffectArgs=""  Desc="己方精灵攻击+50、特攻+50(所有对战有效)"/>
 	</Equip>		
 
+	
+	<Equip ID="353" ItemID="1301183" Quality="3" Occasion="0" Part="0" Target="0" MonID="0" SuitID="483" SuitNewseId="7780" AddArgs="1 8 8 8 8 8 8" Name="究极精灵头盔" Desc="阵容中精灵全属性+8%；己方在场精灵造成的攻击伤害提升20%，每次攻击后效果提升5%，最高45%">
+		<Rank Lv="1" Attribute="0 0 0 0 0 0" AddWay="1" BattleLv="0 0 0 0 0 0" OtherAttribute="0 0 0" EffectID="" EffectArgs=""  Desc=""/>
+	</Equip>
+	<Equip ID="354" ItemID="1301184" Quality="3" Occasion="0" Part="3" Target="0" MonID="0" SuitID="483" SuitNewseId="7780" AddArgs="1 8 8 8 8 8 8" Name="究极精灵护甲" Desc="阵容中精灵全属性+8%；己方在场精灵造成的攻击伤害提升20%，每次攻击后效果提升5%，最高45%">
+		<Rank Lv="1" Attribute="0 0 0 0 0 0" AddWay="1" BattleLv="0 0 0 0 0 0" OtherAttribute="0 0 0" EffectID="" EffectArgs=""  Desc=""/>
+	</Equip>
+	<Equip ID="355" ItemID="1301185" Quality="3" Occasion="0" Part="2" Target="0" MonID="0" SuitID="483" SuitNewseId="7780" AddArgs="1 8 8 8 8 8 8" Name="究极精灵腰带" Desc="阵容中精灵全属性+8%；己方在场精灵造成的攻击伤害提升20%，每次攻击后效果提升5%，最高45%">
+		<Rank Lv="1" Attribute="0 0 0 0 0 0" AddWay="1" BattleLv="0 0 0 0 0 0" OtherAttribute="0 0 0" EffectID="" EffectArgs=""  Desc=""/>
+	</Equip>
+	<Equip ID="356" ItemID="1301186" Quality="3" Occasion="0" Part="4" Target="0" MonID="0" SuitID="483" SuitNewseId="7780" AddArgs="1 8 8 8 8 8 8" Name="究极精灵战靴" Desc="阵容中精灵全属性+8%；己方在场精灵造成的攻击伤害提升20%，每次攻击后效果提升5%，最高45%">
+		<Rank Lv="1" Attribute="0 0 0 0 0 0" AddWay="1" BattleLv="0 0 0 0 0 0" OtherAttribute="0 0 0" EffectID="" EffectArgs=""  Desc=""/>
+	</Equip>
+
+
 
 </Equips>
 

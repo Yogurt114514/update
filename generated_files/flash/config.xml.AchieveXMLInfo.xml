@@ -1912,6 +1912,7 @@
 				<Rule ID="16" Threshold="16" AchievementPoint="10" icon="1" achName="中州大侠" proicon="1530" SpeNameBonus="610" title="中州大侠" Desc="参与天地中原系列活动获取" titleColor="0xFFFFFF"/>
 				<Rule ID="17" Threshold="17" AchievementPoint="10" icon="1" achName="圣光先驱者" proicon="1531" SpeNameBonus="611" title="圣光先驱者" Desc="通过圣光灵皇全民放送活动获得" titleColor="0xFFFFFF"/>
 				<Rule ID="18" Threshold="18" AchievementPoint="10" icon="1" achName="碧海先驱" proicon="1539" SpeNameBonus="615" title="碧海先驱" Desc="购买2027年费先遣礼包至尊档位并且成为2027年费后获得" titleColor="0xFFFFFF"/>
+				<Rule ID="19" Threshold="19" AchievementPoint="10" icon="1" achName="究极精灵" proicon="1541" SpeNameBonus="617" title="究极精灵" Desc="成为2027年费VIP" titleColor="0xFFFFFF" AbilityTitle="1" abtext="攻击+40，特攻+40，防御+25，特防+25，体力+40"/>
 			</Branch>
 
 			</Branches>

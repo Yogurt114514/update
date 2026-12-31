@@ -619,6 +619,7 @@
 	<Fragment ID="2400619" show="1" Name="髓影·多尔西斯因子" MonsterID="4974" Rarity="3" PetLimit="1" PetConsume="540" NewSeIdx="6483" effectId="2175" NewseConsume="270" MoveID="38675" MovesConsume="108" NeedmonID="0" NewMsglogId="2612100500" SeMsglog="2612100501" EffectMsglog="2612100502"/>
 	<Fragment ID="2400620" show="1" Name="腐髑·卡德维尔因子" MonsterID="4975" Rarity="2" PetLimit="1" PetConsume="400" NewSeIdx="6478" effectId="2177" NewseConsume="200" MoveID="38682" MovesConsume="100" NeedmonID="0" NewMsglogId="2612170600" SeMsglog="2612170601" EffectMsglog="2612170602"/>
 	<Fragment ID="2400621" show="1" Name="汐洛因子" MonsterID="4979" Rarity="3" PetLimit="1" PetConsume="540" NewSeIdx="6484" effectId="2181" NewseConsume="270" MoveID="38691" MovesConsume="108" NeedmonID="0" NewMsglogId="2612240400" SeMsglog="2612240401" EffectMsglog="2612240402"/>
-	
+	<Fragment ID="2400622" show="1" Name="普卡普卡因子" MonsterID="4981" Rarity="2" PetLimit="1" PetConsume="400" NewSeIdx="6467" effectId="2182" NewseConsume="200" MoveID="38700" MovesConsume="100" NeedmonID="4966" NewMsglogId="2612300800" SeMsglog="2612300801" EffectMsglog="2612300802"/>
+    
 	
 </Root>

@@ -95,7 +95,13 @@ BonusIds="0 0 0 0 0 0 0 0 0 0 0 0" StatLog="0" Desc="2016年vip包月"/>
 	MonstersID="4851 4868 4880 4892 4900 4906 4918 4928 4938 4945 4924 4972"
 	BonusIds="2311 2312 2313 2314 2315 2316 2317 2318 2319 2320 2321 2322" YearTimeFlag="980" StatLog="0" Desc="2026年vip包月"/>
 	
-	<CurYearMonth ID="202612" Desc="包月精灵当前生效年月,包月配表需同步更新"/>
+	<Item ID="12" CurYear="2027" CurMonth="1" MonsterID="4983" MonthTimeFlag="983" NewSeID="6485" RechargeMonthInfo="100750"
+	 Grad="1" NotVipNeed="1" VipNeed="0"
+	GotFlagInfo="141025 141026 141027 141028 141029 141030 141031 141032 141033 141034 141035 141036"
+	MonstersID="4983 0 0 0 0 0 0 0 0 0 0 0"
+	BonusIds="2323 2324 2325 2326 2327 2328 2329 2330 2331 2332 2333 2334" YearTimeFlag="982" StatLog="0" Desc="2027年vip包月"/>
+	
+	<CurYearMonth ID="202701" Desc="包月精灵当前生效年月,包月配表需同步更新"/>
 	<pet id="4708">
 		<des page="1">
 			<![CDATA[

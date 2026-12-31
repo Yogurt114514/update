@@ -18,4 +18,7 @@
 	<item skinid="837">
 		<skill id="38423" replaceId="38423" action="hidemove"/>
 	</item>
+	<item skinid="901">
+		<skill id="38697" replaceId="38697" action="hidemove"/>
+	</item>
 </Root>
