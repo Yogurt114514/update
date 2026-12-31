@@ -4129,7 +4129,8 @@ def export_typef_from_ui_swf(type_ids, dest_dir, ffdec_jar_path, zoom=10):
 
     try:
         print(f"下载 UI.swf 以导出 {len(missing)} 个缺失 typef ...")
-        r = requests.get("https://seer.61.com/dll/UI.swf", timeout=120)
+        # 61.com CDN 对无参 URL 会缓存数月旧版 UI.swf，必须带时间戳参数穿透缓存
+        r = requests.get("https://seer.61.com/dll/UI.swf", params={"t": int(time.time())}, timeout=120)
         r.raise_for_status()
         swf_path.write_bytes(r.content)
 
